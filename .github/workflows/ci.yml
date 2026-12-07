@@ -2,7 +2,7 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'feat/**']
 permissions:
   contents: read
 jobs:
@@ -16,3 +16,30 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run gallery
+  sweep:
+    # Range sweep (every preset, style, parameter extreme, seeded random points) and the OpenSCAD 2021.01 compatibility check.
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ["0/4", "1/4", "2/4", "3/4"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx tsx src/cli.ts sweep --random 12 --seed 7 --shard ${{ matrix.shard }}
+  compat:
+    if: github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Official OpenSCAD 2021.01 (what MakerWorld runs)
+        run: |
+          curl -fsSL -o /tmp/openscad.AppImage https://files.openscad.org/OpenSCAD-2021.01-x86_64.AppImage
+          chmod +x /tmp/openscad.AppImage && cd /tmp && ./openscad.AppImage --appimage-extract >/dev/null
+      - run: OPENSCAD_BIN=/tmp/squashfs-root/AppRun npx tsx src/cli.ts compat

@@ -9,13 +9,17 @@ export class Budget {
   take() { if (this.left <= 0) throw new LlmUnavailable("call budget for this run is used up"); this.left--; }
 }
 
+import { existsSync, readFileSync } from "node:fs";
+const rulesFile = new URL("../config/design-rules.md", import.meta.url);
+const RULES = existsSync(rulesFile) ? "\n\n" + readFileSync(rulesFile, "utf8").trim() : "";
+
 export const SYSTEM =
   "You fill in parameters for a parametric 3D-printable tool and write its listing text. " +
   'Reply with JSON only: {"params": {...}, "title": str, "description": str, "tags": [str]}. ' +
   "Rules: use only the listed parameters and respect their ranges; pick values a real user would want; " +
   "make this version clearly different from the recent models listed; no brand, team, player, league or " +
   "character names; description is 2 to 4 plain sentences about what it is for and how to use it, no hype; " +
-  "4 to 8 lowercase tags.";
+  "4 to 8 lowercase tags." + RULES;
 
 export function buildPrompt(t: Template, recent: string[], theme: string | null, errors: string[]): string {
   const parts = [`Template:\n${promptDescription(t)}`];

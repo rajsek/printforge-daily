@@ -27,28 +27,78 @@
         6,
         8
       ],
-      "description": "Bit shank diameters in mm, left to right"
+      "description": "Bit shank diameter",
+      "unit": "mm",
+      "group": "Holes",
+      "step": 0.1
+    },
+    "clearance": {
+      "type": "number",
+      "min": 0.2,
+      "max": 0.6,
+      "step": 0.05,
+      "default": 0.3,
+      "unit": "mm",
+      "group": "Fit",
+      "description": "Extra room added to every hole (print tolerance)"
     },
     "wall": {
       "type": "number",
       "min": 3,
       "max": 6,
       "default": 3,
-      "description": "Wall between holes in mm"
+      "description": "Wall between holes in mm",
+      "unit": "mm",
+      "group": "Block",
+      "step": 0.5
     },
     "depth": {
       "type": "number",
       "min": 12,
       "max": 45,
       "default": 25,
-      "description": "Hole depth in mm"
+      "description": "Hole depth in mm",
+      "unit": "mm",
+      "group": "Block",
+      "step": 1
     },
     "base": {
       "type": "number",
-      "min": 7,
+      "min": 8,
       "max": 14,
-      "default": 7,
-      "description": "Solid floor in mm (7 or more keeps 2 mm under the colour inlays)"
+      "default": 8,
+      "description": "Solid floor under the holes (8 or more keeps 2 mm of material under the colour inlays)",
+      "unit": "mm",
+      "group": "Block",
+      "step": 1
+    },
+    "edge": {
+      "type": "number",
+      "min": 0.4,
+      "max": 1.5,
+      "step": 0.1,
+      "default": 0.6,
+      "unit": "mm",
+      "group": "Block",
+      "description": "Chamfer on the bottom and top edges (stops first-layer flare)"
+    },
+    "style": {
+      "type": "choice",
+      "options": [
+        "plain",
+        "chamfered",
+        "ribbed",
+        "honeycomb"
+      ],
+      "option_notes": {
+        "plain": "clean block",
+        "chamfered": "lead-in cone on each hole",
+        "ribbed": "V grooves between holes",
+        "honeycomb": "shallow hex pockets on both faces"
+      },
+      "default": "plain",
+      "group": "Look",
+      "description": "Decorative style"
     }
   },
   "offline": {
@@ -67,5 +117,71 @@
     "walls": 3,
     "supports": false,
     "notes": "Print flat on the base. Marker discs are optional inlays; pause or use a multi-colour setup for them."
-  }
+  },
+  "customizable": true,
+  "presets": [
+    {
+      "name": "Metric drill 3 to 8 mm",
+      "params": {
+        "hole_diameters": [
+          3,
+          4,
+          5,
+          6,
+          8
+        ],
+        "wall": 3,
+        "depth": 25,
+        "base": 8
+      }
+    },
+    {
+      "name": "Hex bits 1/4 inch x 8",
+      "params": {
+        "hole_diameters": [
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5,
+          6.5
+        ],
+        "wall": 4,
+        "depth": 20,
+        "base": 8
+      }
+    },
+    {
+      "name": "Small bits 1.5 to 4 mm",
+      "params": {
+        "hole_diameters": [
+          1.5,
+          2,
+          2.5,
+          3,
+          3.5,
+          4
+        ],
+        "wall": 3,
+        "depth": 20,
+        "base": 8
+      }
+    },
+    {
+      "name": "Large drill 6 to 13 mm",
+      "params": {
+        "hole_diameters": [
+          6,
+          8,
+          10,
+          13
+        ],
+        "wall": 4,
+        "depth": 40,
+        "base": 8
+      }
+    }
+  ]
 }

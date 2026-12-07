@@ -13,6 +13,7 @@ export const CHECKLIST = [
 
 export interface GuideMeta {
   title: string; description: string; tags: string[]; template: string; date: string; ai_assisted: boolean;
+  customizable?: boolean; presets?: string[]; scad_file?: string;
   parts: { file: string; colour_hint: string }[];
   print: { layer_height: number; infill_percent: number; walls: number; supports: boolean; notes: string };
 }
@@ -37,6 +38,14 @@ export function publishGuide(cfg: Config, m: GuideMeta, lic: Resolved): string {
     "## AI disclosure", AI_DISCLOSURE, m.ai_assisted ? "Tick the AI-assisted / AIGC option on the form." : "", "",
     "## Print settings to quote", `- Layer height ${m.print.layer_height} mm, infill ${m.print.infill_percent}%, ${m.print.walls} walls, supports ${m.print.supports ? "yes" : "no"}`,
     `- ${m.print.notes}`, ...m.parts.map((p) => `- Part ${p.file}${p.colour_hint ? ` (${p.colour_hint})` : ""}`), "",
+    ...(m.customizable ? [
+      "## Customizable listing (MakerWorld Parametric Model Maker)",
+      "- Upload the .scad file as a raw model file instead of a .3mf; MakerWorld detects it and adds a Customize button (per the Bambu forum guide, not tried yet).",
+      "- WARNING: the customizer shows the script to visitors, so anyone can read and copy it. That is the trade-off you chose for customizable models.",
+      "- MakerWorld matches the OpenSCAD 2021 release; this file was checked against official OpenSCAD 2021.01.",
+      "- Colour inlays (markers part) are not in the customizable file, only in the STL set. Check multi-colour behaviour on the live form.",
+      ...(m.presets?.length ? ["- Presets to list in the description: " + m.presets.join("; ") + " (see presets.json)."] : []), ""] : [
+      "## STL-only listing", "- Do not upload the .scad file; this design stays fixed-size.", ""]),
     "## MakerWorld (website only, manual)", `- Go to ${mw}, log in, then use Upload in the top menu.`,
     "- Upload type: Original.", "- Add the 3 real photos as covers, then the STL files and your sliced .3mf print profile.",
     "- Fill title, category, licence, description, tags, then publish.", "",

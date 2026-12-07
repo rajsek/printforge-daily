@@ -8,6 +8,8 @@
     "run:daily": "tsx src/cli.ts run",
     "run:offline": "tsx src/cli.ts run --offline",
     "typecheck": "tsc --noEmit && tsc -p web --noEmit",
+    "customizer": "tsx src/gen-customizer.ts",
+    "sweep": "tsx src/cli.ts sweep",
     "refresh": "tsx src/cli.ts refresh",
     "gallery": "tsx src/cli.ts gallery && tsc -p web --outDir site --rootDir web",
     "test": "vitest run"

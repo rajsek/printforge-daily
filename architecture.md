@@ -41,3 +41,12 @@ Decision trade-offs: a static site (no server, no database) was chosen over a li
 - Nothing publishes. publish.md is a copy-and-paste guide for a manual upload.
 
 - Hosting: Vercel Hobby (vercel.json builds the gallery on Vercel from this repo). Access is limited by Vercel Authentication with the All Deployments scope, set in the Vercel project settings, not in code. Every push to main deploys once (about three bot pushes a week, far below the free 100 deploys a day).
+
+## Parametric models (added 2026-12-08, branch feat/parametric)
+- `schema.json` per template now has `choice` params (styles), `presets`, and a `customizable` flag. Customizable templates (bit holder, cable clip) ship a `.scad` whose Customizer block is generated from the schema (`npm run customizer`, kept between `@params-begin/@params-end` markers; a test fails if it is stale). Distinctive designs stay STL-only and never ship their script.
+- Trade-off: MakerWorld's customizer shows the script publicly. That is his choice (c) for these two functional designs only.
+- `sweep` compiles and validates defaults, presets, every style, each parameter extreme and seeded random points. It found real geometry flaws (marker spacing, chamfer clearance, decoration ends near edges); we fixed the geometry, not the 2 mm wall check.
+- `compat` compares the wasm render against official OpenSCAD 2021.01 (volume within 0.1%, bbox within 0.01 mm) on both the override path and the customizable file. CI runs both on pull requests only.
+- `config/design-rules.md` is appended to the Gemini system prompt. Primary model is now gemini-3.6-flash (3.5-flash is deprecated and routes to it).
+- Gallery model pages offer each file plus a stored (uncompressed) zip built without a dependency. Behind Vercel login.
+- `rebuild` re-renders staged bundles with the current templates.

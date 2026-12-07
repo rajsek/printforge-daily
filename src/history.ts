@@ -2,7 +2,7 @@
 import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import type { Params } from "./types.ts";
 
-export interface Entry { date: string; template: string; params: Record<string, number | number[]>; title: string }
+export interface Entry { date: string; template: string; params: Record<string, number | number[] | string>; title: string }
 
 export const load = (path: string): Entry[] =>
   existsSync(path) ? readFileSync(path, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as Entry) : [];
@@ -10,7 +10,7 @@ export const load = (path: string): Entry[] =>
 export const append = (path: string, e: Entry) => appendFileSync(path, JSON.stringify(e) + "\n");
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
-export const normalise = (p: Params) => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, Array.isArray(v) ? v.map(r1) : r1(v)]));
+export const normalise = (p: Params) => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, Array.isArray(v) ? v.map(r1) : typeof v === "number" ? r1(v) : v]));
 
 const dayMs = 86_400_000;
 export const recent = (entries: Entry[], today: string, days: number) =>

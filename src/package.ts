@@ -1,9 +1,10 @@
 /** Writes the staged bundle. Nothing is uploaded anywhere. */
-import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { slugify } from "./content.ts";
 import { CHECKLIST, publishGuide } from "./guide.ts";
 import { licenceFile, resolveLicence } from "./licence.ts";
+import { applyBlock, customizerBlock } from "./customizer.ts";
 import type { Report } from "./validate.ts";
 import type { Template } from "./templates.ts";
 import type { Config, Listing, Params } from "./types.ts";
@@ -20,13 +21,16 @@ export function writeBundle(i: BundleInput): string {
   const out = join(i.root, i.cfg.paths.staged, `${i.today}-${slug}`);
   mkdirSync(out, { recursive: true });
   const files = Object.entries(i.stls).map(([part, text]) => { const f = `${slug}-${part}.stl`; writeFileSync(join(out, f), text); return f; });
-  copyFileSync(i.template.scadPath, join(out, `${slug}.scad`));
+  // Customizable models ship an OpenSCAD file that opens on exactly this model (MakerWorld turns it into a Customize button).
+  // STL-only models keep their source private: no .scad in the bundle.
+  if (i.template.schema.customizable) writeFileSync(join(out, `${slug}.scad`), applyBlock(i.template.scadSource, customizerBlock(i.template.schema, i.params)));
+  if (i.template.schema.presets?.length) writeFileSync(join(out, "presets.json"), JSON.stringify(i.template.schema.presets, null, 2));
   writeFileSync(join(out, "preview.png"), i.preview);
   const pr = i.template.schema.print;
   const lic = resolveLicence(i.cfg, i.template.name);
   const meta = {
     title: i.listing.title, description: i.listing.description, tags: i.listing.tags, template: i.template.name, params: i.params,
-    date: i.today, licence: lic.id, licence_name: lic.option.name, ai_assisted: i.cfg.content.disclose_ai,
+    date: i.today, customizable: i.template.schema.customizable, presets: (i.template.schema.presets ?? []).map((p) => p.name), licence: lic.id, licence_name: lic.option.name, ai_assisted: i.cfg.content.disclose_ai,
     parts: i.template.schema.parts.filter((p) => p.name in i.stls).map((p) => ({ file: `${slug}-${p.name}.stl`, colour_hint: p.colour_hint ?? "" })),
     print: pr, validation: { stats: i.report.stats, warnings: i.report.warnings }, upload_checklist: CHECKLIST,
   };

@@ -14,6 +14,39 @@ async function main(): Promise<number> {
     for (const d of listBundles(ROOT, cfg)) { const r = refreshBundle(ROOT, cfg, d); console.log(`${d}: licence ${r.licence}${r.changed ? " (updated)" : ""}`); }
     return 0;
   }
+  if (args[0] === "rebuild") {
+    const { rebuild } = await import("./rebuild.ts");
+    for (const d of listBundles(ROOT, cfg)) console.log(`rebuilt ${await rebuild(ROOT, cfg, d)}`);
+    return 0;
+  }
+  if (args[0] === "compat") {
+    const { compat } = await import("./compat.ts"); const { loadTemplates } = await import("./templates.ts"); const { join } = await import("node:path");
+    const bin = process.env.OPENSCAD_BIN;
+    if (!bin) throw new Error("set OPENSCAD_BIN to an official OpenSCAD 2021.01 binary");
+    const only = args[1];
+    let bad = 0;
+    for (const [name, t] of loadTemplates(join(ROOT, cfg.paths.templates))) {
+      if (only && only !== name) continue;
+      for (const r of await compat(t, bin)) { if (!r.ok) bad++; console.log(`${r.ok ? "ok  " : "FAIL"} ${name} | ${r.label} | ${r.part} | ${r.path} | ${r.detail}`); }
+    }
+    return bad ? 1 : 0;
+  }
+  if (args[0] === "sweep") {
+    const { sweep } = await import("./sweep.ts");
+    const { loadTemplates } = await import("./templates.ts");
+    const { join } = await import("node:path");
+    const all = loadTemplates(join(ROOT, cfg.paths.templates));
+    const only = opt("template"), n = Number(opt("random") ?? 12), seed = Number(opt("seed") ?? 1);
+    let failed = 0, total = 0;
+    for (const t of all.values()) {
+      if (only && t.name !== only) continue;
+      const sh = (opt("shard") ?? "0/1").split("/").map(Number) as [number, number];
+      const res = await sweep(t, cfg, n, seed, console.log, sh);
+      total += res.length; failed += res.filter((r) => !r.ok).length;
+    }
+    console.log(`sweep: ${total - failed}/${total} points passed`);
+    return failed ? 1 : 0;
+  }
   if (args[0] === "gallery") {
     for (const d of listBundles(ROOT, cfg)) refreshBundle(ROOT, cfg, d);
     const items = buildGallery(ROOT, cfg);

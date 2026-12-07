@@ -14,10 +14,10 @@ This organizer block holds eight standard 1/4 inch hex driver bits in a single c
 - 1-4-inch-hex-bit-block-holder-markers.stl
 
 ## Parameters
-hole_diameters: [6.5,6.5,6.5,6.5,6.5,6.5,6.5,6.5], wall: 4, depth: 20, base: 8
+hole_diameters: [6.5,6.5,6.5,6.5,6.5,6.5,6.5,6.5], clearance: 0.3, wall: 4, depth: 20, base: 8, edge: 0.6, style: "plain"
 
 ## Checks run by the pipeline
-- body: {"faces":2572,"volume_mm3":31622.7,"bodies":1,"extents_mm":[90.4,14.8,28],"thin_wall_fraction":0,"smallest_wall_mm":2.5,"overhang_fraction":0.0013}
+- body: {"faces":2588,"volume_mm3":31547.5,"bodies":1,"extents_mm":[90.4,14.8,28],"thin_wall_fraction":0,"smallest_wall_mm":2.33,"overhang_fraction":0.0013}
 - markers: {"faces":992,"volume_mm3":44.9,"bodies":8,"extents_mm":[78.6,0.8,3]}
 - assembly_extents_mm: [90.4,14.8,28]
 

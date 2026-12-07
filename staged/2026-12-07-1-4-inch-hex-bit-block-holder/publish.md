@@ -34,6 +34,13 @@ Tick the AI-assisted / AIGC option on the form.
 - Part 1-4-inch-hex-bit-block-holder-body.stl (main colour)
 - Part 1-4-inch-hex-bit-block-holder-markers.stl (contrast colour, printed as inlay)
 
+## Customizable listing (MakerWorld Parametric Model Maker)
+- Upload the .scad file as a raw model file instead of a .3mf; MakerWorld detects it and adds a Customize button (per the Bambu forum guide, not tried yet).
+- WARNING: the customizer shows the script to visitors, so anyone can read and copy it. That is the trade-off you chose for customizable models.
+- MakerWorld matches the OpenSCAD 2021 release; this file was checked against official OpenSCAD 2021.01.
+- Colour inlays (markers part) are not in the customizable file, only in the STL set. Check multi-colour behaviour on the live form.
+- Presets to list in the description: Metric drill 3 to 8 mm; Hex bits 1/4 inch x 8; Small bits 1.5 to 4 mm; Large drill 6 to 13 mm (see presets.json).
+
 ## MakerWorld (website only, manual)
 - Go to https://makerworld.com, log in, then use Upload in the top menu.
 - Upload type: Original.

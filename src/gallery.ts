@@ -1,5 +1,6 @@
 /** Builds a host-neutral static gallery into cfg.paths.site. Previews and publish guides only; STL files stay in the repo. */
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { zip } from "./zip.ts";
+import { copyFileSync, readdirSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { AI_DISCLOSURE, CHECKLIST } from "./guide.ts";
 import { resolveLicence } from "./licence.ts";
@@ -56,6 +57,9 @@ export function buildGallery(root: string, cfg: Config): GalleryItem[] {
     const out = join(site, "m", dir);
     mkdirSync(out, { recursive: true });
     if (existsSync(join(src, "preview.png"))) copyFileSync(join(src, "preview.png"), join(out, "preview.png"));
+    const files = readdirSync(src).filter((f) => /\.(stl|scad|json|txt)$/i.test(f) && f !== "metadata.json").sort();
+    for (const f of files) copyFileSync(join(src, f), join(out, f));
+    writeFileSync(join(out, `${dir}.zip`), zip(files.map((f) => ({ name: f, data: readFileSync(join(src, f)) }))));
     const st = status[dir]?.status ?? "staged";
     const note = status[dir]?.note ?? "";
     const pr = meta.print;
@@ -69,12 +73,13 @@ ${field("Category (suggestion)", cfg.publish.categories[meta.template] ?? "Pick 
 ${field("Licence to tick", `${lic.option.name}. ${lic.option.summary}${lic.fallback ? ` Fallback if not listed: ${lic.fallback.option.name}.` : ""} Check the dropdown on the live form.`)}
 ${field("AI disclosure", AI_DISCLOSURE)}
 ${field("Print settings", `Layer height ${pr.layer_height} mm, infill ${pr.infill_percent}%, ${pr.walls} walls, supports ${pr.supports ? "yes" : "no"}. ${pr.notes}`)}
+<div class="field"><h2>Download</h2><p>${files.map((f) => `<a href="${esc(f)}" download>${esc(f)}</a>`).join(" &middot; ")}</p><p><a href="${esc(dir)}.zip" download><strong>Download everything (.zip)</strong></a></p><p class="meta">${esc(lic.option.name)}: personal printing use only. Do not redistribute or sell. ${meta.customizable ? "The .scad opens in OpenSCAD 2021.01 or newer (Customizer panel); it is not for Bambu Studio." : "STL files only: this design is fixed-size."}</p></div>
 <div class="field"><h2>Parts</h2><pre>${esc((meta.parts as { file: string; colour_hint: string }[]).map((p) => `${p.file}${p.colour_hint ? ` (${p.colour_hint})` : ""}`).join("\n"))}</pre></div>
 <div class="field"><h2>Upload steps</h2><ul class="check">${CHECKLIST.map((c, i) => `<li><label><input type="checkbox" data-key="${esc(dir)}:${i}"> ${esc(c)}</label></li>`).join("")}</ul>
 <p>MakerWorld: <a href="${esc(cfg.publish.makerworld_upload_url)}" rel="noreferrer">${esc(cfg.publish.makerworld_upload_url)}</a> (website upload only, log in, then Upload). Printables: <a href="${esc(cfg.publish.printables_upload_url)}" rel="noreferrer">${esc(cfg.publish.printables_upload_url)}</a>.</p></div>
 ${field("Full publish guide (publish.md)", guide)}
 ${note ? field("Note", note, false) : ""}
-<p class="meta">STL files are in the private repo under staged/${esc(dir)}/.</p></div>`;
+<p class="meta">Files are also in the private repo under staged/${esc(dir)}/.</p></div>`;
     writeFileSync(join(out, "index.html"), shell(meta.title, body, "../../"));
     items.push({ slug: dir, title: meta.title, description: meta.description, tags: meta.tags, template: meta.template, date: meta.date,
       licence: lic.option.name, licence_id: lic.id, status: st, note, image: `m/${dir}/preview.png`, page: `m/${dir}/` });
