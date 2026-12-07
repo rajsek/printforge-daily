@@ -50,3 +50,6 @@ Decision trade-offs: a static site (no server, no database) was chosen over a li
 - `config/design-rules.md` is appended to the Gemini system prompt. Primary model is now gemini-3.6-flash (3.5-flash is deprecated and routes to it).
 - Gallery model pages offer each file plus a stored (uncompressed) zip built without a dependency. Behind Vercel login.
 - `rebuild` re-renders staged bundles with the current templates.
+
+## Vercel and commit authors (2026-12-08)
+Vercel blocks deployments for commits whose author email maps to no Vercel/GitHub account ("couldn't find a Git account for the commit author"). The daily bot therefore commits with the owner's GitHub noreply address (set in `.github/workflows/daily.yml`). Agent-made commits from the sandbox need the same author or they deploy as BLOCKED.
