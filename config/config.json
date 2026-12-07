@@ -9,7 +9,12 @@
     "timeout_seconds": 60,
     "max_calls_per_run": 8,
     "retries_per_model": 2,
-    "backoff_ms": 2000
+    "backoff_ms": 2000,
+    "manual_models": [
+      "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite"
+    ],
+    "manual_max_calls": 12
   },
   "openscad": {
     "timeout_seconds": 120
@@ -97,5 +102,51 @@
     },
     "makerworld_upload_url": "https://makerworld.com",
     "printables_upload_url": "https://www.printables.com"
+  },
+  "limits": {
+    "gemini": {
+      "measured_from": "AI Studio rate-limit screenshot sent by the owner on 2026-12-08 (free tier, Default Gemini Project). Not live: re-check if it changes.",
+      "reset_timezone": "America/Los_Angeles",
+      "models": {
+        "gemini-3.6-flash": {
+          "rpm": 5,
+          "tpm": 250000,
+          "rpd": 20
+        },
+        "gemini-3.5-flash-lite": {
+          "rpm": 15,
+          "tpm": 250000,
+          "rpd": 500
+        },
+        "gemini-3.1-flash-lite": {
+          "rpm": 15,
+          "tpm": 250000,
+          "rpd": 500
+        }
+      }
+    },
+    "actions": {
+      "free_minutes_per_month": 2000,
+      "source": "GitHub Free plan, private repos (docs.github.com/en/billing/concepts/product-billing/github-actions), not re-checked against his account",
+      "est_minutes_scheduled_run": 4,
+      "est_minutes_generate_run": 5,
+      "est_minutes_ci_run": 14
+    },
+    "vercel": {
+      "deploys_per_day": 100,
+      "source": "owner stated, Vercel Hobby"
+    },
+    "reserve": {
+      "scheduled_weekdays": [
+        1,
+        3,
+        5
+      ],
+      "scheduled_calls_on_primary_model": 8,
+      "scheduled_runs_per_month": 13,
+      "ci_runs_per_month": 20,
+      "generate_calls_per_idea": 5,
+      "deploys_per_day": 10
+    }
   }
 }
