@@ -1,15 +1,44 @@
-// Desk-edge clamp with cable slots. The 2D profile is extruded, so it prints flat with no overhangs.
-desk_thickness = 25;   // mm
-clamp_depth = 30;      // mm, how far the arms reach over the desk
-width = 20;            // mm, extrusion length
-cable_diameter = 6;    // mm
-cable_count = 2;
-t = 3;                 // mm arm and plate thickness
-wall = 2.4;            // mm around cable slots
-clearance_desk = 0.4;
-clearance_cable = 0.4;
-snap = 0.8;            // slot opening as a fraction of the cable diameter
+// Desk-edge clamp with cable slots. The 2D profile is extruded, so it prints standing on its profile with no overhangs.
+// Styles: plain, rounded (outer corners rounded), ribbed (grip ribs on the outside of both arms), windowed (hex windows through the arms).
+// Written for OpenSCAD 2021.01 (what MakerWorld runs): no newer-only features.
+// @params-begin (generated from schema.json by `npm run customizer`, do not edit by hand)
+
+/* [Fit to your desk] */
+// Desk top thickness (mm)
+desk_thickness = 25; // [12:0.5:50]
+// How far the arms reach over the desk (mm)
+clamp_depth = 30; // [20:1:50]
+// Extra gap added to the desk thickness (mm)
+clearance_desk = 0.4; // [0.2:0.05:0.8]
+
+/* [Clip] */
+// Clip width (mm)
+width = 20; // [12:1:40]
+// Arm and back plate thickness (mm)
+arm_thickness = 3; // [2.4:0.2:5]
+
+/* [Cables] */
+// Cable diameter (mm)
+cable_diameter = 6; // [3:0.5:10]
+// Number of cable slots
+cable_count = 2; // [1:1:4]
+// Extra room added to each cable slot (mm)
+clearance_cable = 0.4; // [0.2:0.05:0.8]
+
+/* [Look] */
+// Decorative style
+style = "plain"; // [plain, rounded, ribbed, windowed]
+
+/* [Hidden] */
 part = "body";
+// @params-end
+
+t = arm_thickness;
+wall = 2.4;            // mm around cable slots
+snap = 0.8;            // slot opening as a fraction of the cable diameter
+round_r = 1.0;         // corner radius for the rounded style
+rib_r = 0.6;           // grip rib radius
+rib_pitch = 4;         // grip rib spacing
 
 g = desk_thickness + clearance_desk;
 cd = cable_diameter + clearance_cable;
@@ -19,7 +48,7 @@ span = g + 2 * t;
 extra = max(0, needed - span);
 blk_d = cd + 2 * wall;
 
-module profile() {
+module base_profile() {
     union() {
         translate([0, -t - extra]) square([t, span + extra]);
         translate([0, g]) square([clamp_depth, t]);
@@ -35,4 +64,32 @@ module profile() {
     }
 }
 
-if (part == "body") linear_extrude(height = width) profile();
+module profile() {
+    if (style == "rounded") offset(r = round_r, $fn = 24) offset(delta = -round_r) base_profile();
+    else if (style == "ribbed") {
+        base_profile();
+        for (x = [t + 3 : rib_pitch : clamp_depth - 3]) {
+            translate([x, g + t]) circle(r = rib_r, $fn = 16);
+            translate([x, -t]) circle(r = rib_r, $fn = 16);
+        }
+    } else base_profile();
+}
+
+module windows() {
+    // hex windows through both arms, away from the back plate, leaving at least 2 mm of material around each
+    dh = min(width - 6, 8);
+    pitch = dh + 2.4;
+    x_start = t + 3 + dh / 2;
+    cnt = max(0, floor((clamp_depth - 2.5 - dh / 2 - x_start) / pitch) + 1);
+    for (k = [0 : cnt - 1])
+        translate([x_start + k * pitch, -t - 1, width / 2]) rotate([-90, 0, 0]) cylinder(d = dh, h = span + 2, $fn = 6);
+}
+
+module body() {
+    difference() {
+        linear_extrude(height = width) profile();
+        if (style == "windowed") windows();
+    }
+}
+
+if (part == "body") body();

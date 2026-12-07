@@ -14,18 +14,21 @@ export interface Config {
 export interface LicenceOption { name: string; summary: string; terms: string; fallback: string | null }
 export interface LicenceConfig { default: string; by_template: Record<string, string>; options: Record<string, LicenceOption> }
 
-export type ParamValue = number | number[];
+export type ParamValue = number | number[] | string;
 export type Params = Record<string, ParamValue>;
 
 export interface ParamSpec {
-  type: "number" | "int" | "list";
-  min?: number; max?: number; min_len?: number; max_len?: number; item_min?: number; item_max?: number;
+  type: "number" | "int" | "list" | "choice";
+  min?: number; max?: number; step?: number; min_len?: number; max_len?: number; item_min?: number; item_max?: number;
+  options?: string[]; option_notes?: Record<string, string>;
+  unit?: string; group?: string;
   default: ParamValue; description: string;
 }
 export interface PartSpec { name: string; check_wall: boolean; colour_hint?: string }
 export interface Schema {
-  name: string; summary: string; parts: PartSpec[]; params: Record<string, ParamSpec>;
+  name: string; summary: string; customizable: boolean; parts: PartSpec[]; params: Record<string, ParamSpec>; presets?: Preset[];
   offline: Listing; print: { layer_height: number; infill_percent: number; walls: number; supports: boolean; notes: string };
 }
+export interface Preset { name: string; params: Record<string, ParamValue> }
 export interface Listing { title: string; description: string; tags: string[] }
 export interface Proposal extends Listing { params: Params }

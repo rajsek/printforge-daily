@@ -14,6 +14,27 @@ async function main(): Promise<number> {
     for (const d of listBundles(ROOT, cfg)) { const r = refreshBundle(ROOT, cfg, d); console.log(`${d}: licence ${r.licence}${r.changed ? " (updated)" : ""}`); }
     return 0;
   }
+  if (args[0] === "rebuild") {
+    const { rebuild } = await import("./rebuild.ts");
+    for (const d of listBundles(ROOT, cfg)) console.log(`rebuilt ${await rebuild(ROOT, cfg, d)}`);
+    return 0;
+  }
+  if (args[0] === "sweep") {
+    const { sweep } = await import("./sweep.ts");
+    const { loadTemplates } = await import("./templates.ts");
+    const { join } = await import("node:path");
+    const all = loadTemplates(join(ROOT, cfg.paths.templates));
+    const only = opt("template"), n = Number(opt("random") ?? 12), seed = Number(opt("seed") ?? 1);
+    let failed = 0, total = 0;
+    for (const t of all.values()) {
+      if (only && t.name !== only) continue;
+      const sh = (opt("shard") ?? "0/1").split("/").map(Number) as [number, number];
+      const res = await sweep(t, cfg, n, seed, console.log, sh);
+      total += res.length; failed += res.filter((r) => !r.ok).length;
+    }
+    console.log(`sweep: ${total - failed}/${total} points passed`);
+    return failed ? 1 : 0;
+  }
   if (args[0] === "gallery") {
     for (const d of listBundles(ROOT, cfg)) refreshBundle(ROOT, cfg, d);
     const items = buildGallery(ROOT, cfg);

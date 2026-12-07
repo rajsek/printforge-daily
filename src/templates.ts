@@ -35,6 +35,10 @@ function check(key: string, v: unknown, s: ParamSpec): ParamValue {
     }
     return [...v];
   }
+  if (s.type === "choice") {
+    if (typeof v !== "string" || !s.options!.includes(v)) throw new ParamError(`${key} must be one of ${s.options!.join(", ")}, got ${JSON.stringify(v)}`);
+    return v;
+  }
   if (!isNum(v)) throw new ParamError(`${key} must be a number, got ${JSON.stringify(v)}`);
   if (s.type === "int" && !Number.isInteger(v)) throw new ParamError(`${key} must be a whole number`);
   if (v < s.min! || v > s.max!) throw new ParamError(`${key}=${v} outside ${s.min}-${s.max}`);
@@ -56,8 +60,9 @@ export function validateParams(t: Template, params: Record<string, unknown>): Pa
 export function promptDescription(t: Template): string {
   const lines = [`template '${t.name}': ${t.schema.summary}`];
   for (const [k, s] of Object.entries(t.schema.params)) {
-    const range = s.type === "list" ? `list of ${s.min_len}-${s.max_len} numbers, each ${s.item_min}-${s.item_max}` : `${s.type} ${s.min}-${s.max}`;
+    const range = s.type === "choice" ? `one of ${s.options!.map((o) => `"${o}"${s.option_notes?.[o] ? ` (${s.option_notes[o]})` : ""}`).join(", ")}` : s.type === "list" ? `list of ${s.min_len}-${s.max_len} numbers, each ${s.item_min}-${s.item_max}` : `${s.type} ${s.min}-${s.max}`;
     lines.push(`  - ${k}: ${range}, default ${JSON.stringify(s.default)}. ${s.description}`);
   }
+  if (t.schema.presets?.length) lines.push(`  presets (known good starting points): ${t.schema.presets.map((p) => `${p.name} ${JSON.stringify(p.params)}`).join("; ")}`);
   return lines.join("\n");
 }
