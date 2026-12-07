@@ -39,3 +39,5 @@ Decision trade-offs: a static site (no server, no database) was chosen over a li
 - Licence: `config.content.licence` holds the default id (`sdfl`, personal printing use only, all rights reserved), a per-template override map and the option texts, each with a fallback id for the upload form. Changing a licence is a config edit, then `npm run refresh`.
 - Status of each model (staged, printed, uploaded) lives in `state/status.json` as `{ "<folder>": { "status": "printed", "note": "..." } }`.
 - Nothing publishes. publish.md is a copy-and-paste guide for a manual upload.
+
+- Hosting: Vercel Hobby (vercel.json builds the gallery on Vercel from this repo). Access is limited by Vercel Authentication with the All Deployments scope, set in the Vercel project settings, not in code. Every push to main deploys once (about three bot pushes a week, far below the free 100 deploys a day).
