@@ -1,0 +1,24 @@
+{
+  "name": "printforge-daily",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Daily parametric 3D model pipeline. Stages bundles for manual upload, never publishes.",
+  "scripts": {
+    "run:daily": "tsx src/cli.ts run",
+    "run:offline": "tsx src/cli.ts run --offline",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "engines": {"node": ">=20"},
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "openscad-wasm-prebuilt": "1.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
