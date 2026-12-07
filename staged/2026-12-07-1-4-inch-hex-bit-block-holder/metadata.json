@@ -1,0 +1,90 @@
+{
+  "title": "1/4 Inch Hex Bit Block Holder",
+  "description": "This organizer block holds eight standard 1/4 inch hex driver bits in a single compact row. Deep holes keep bits standing upright on your workbench or inside a tool drawer. Print with contrasting filament color inlays under each socket for improved visibility.",
+  "tags": [
+    "hex bit",
+    "bit holder",
+    "organizer",
+    "workbench",
+    "tool storage",
+    "workshop",
+    "driver bits"
+  ],
+  "template": "bit_holder",
+  "params": {
+    "hole_diameters": [
+      6.5,
+      6.5,
+      6.5,
+      6.5,
+      6.5,
+      6.5,
+      6.5,
+      6.5
+    ],
+    "wall": 4,
+    "depth": 20,
+    "base": 8
+  },
+  "date": "2026-12-07",
+  "licence": "CC BY 4.0",
+  "ai_assisted": true,
+  "parts": [
+    {
+      "file": "1-4-inch-hex-bit-block-holder-body.stl",
+      "colour_hint": "main colour"
+    },
+    {
+      "file": "1-4-inch-hex-bit-block-holder-markers.stl",
+      "colour_hint": "contrast colour, printed as inlay"
+    }
+  ],
+  "print": {
+    "layer_height": 0.2,
+    "infill_percent": 15,
+    "walls": 3,
+    "supports": false,
+    "notes": "Print flat on the base. Marker discs are optional inlays; pause or use a multi-colour setup for them."
+  },
+  "validation": {
+    "stats": {
+      "body": {
+        "faces": 2572,
+        "volume_mm3": 31622.7,
+        "bodies": 1,
+        "extents_mm": [
+          90.4,
+          14.8,
+          28
+        ],
+        "thin_wall_fraction": 0,
+        "smallest_wall_mm": 2.5,
+        "overhang_fraction": 0.0013
+      },
+      "markers": {
+        "faces": 992,
+        "volume_mm3": 44.9,
+        "bodies": 8,
+        "extents_mm": [
+          78.6,
+          0.8,
+          3
+        ]
+      },
+      "assembly_extents_mm": [
+        90.4,
+        14.8,
+        28
+      ]
+    },
+    "warnings": []
+  },
+  "upload_checklist": [
+    "Print it on your own printer and check it fits and works",
+    "Take at least 3 real photos from different angles (MakerWorld requires them; the preview image is not a photo)",
+    "Tag it as AI-assisted / AIGC on MakerWorld and Printables",
+    "Check the title, tags and description match what you printed",
+    "Slice in Bambu Studio and upload the .3mf as the print profile",
+    "Upload by hand (there is no upload API and bots are not allowed)"
+  ]
+}
