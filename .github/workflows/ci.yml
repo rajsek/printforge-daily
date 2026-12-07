@@ -2,7 +2,7 @@ name: ci
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, 'feat/**']
 permissions:
   contents: read
 jobs:
@@ -18,7 +18,7 @@ jobs:
       - run: npm run gallery
   sweep:
     # Range sweep (every preset, style, parameter extreme, seeded random points) and the OpenSCAD 2021.01 compatibility check.
-    if: github.event_name == 'pull_request'
+    if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -31,7 +31,7 @@ jobs:
       - run: npm ci
       - run: npx tsx src/cli.ts sweep --random 12 --seed 7 --shard ${{ matrix.shard }}
   compat:
-    if: github.event_name == 'pull_request'
+    if: github.ref != 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
