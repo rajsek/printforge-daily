@@ -8,3 +8,7 @@
 - Never auto-publish and never use bots for uploads or engagement. Stage only.
 - No brand, team, player, league or character names in models or listings.
 - Test the real thing: compile, validate and render real models; do not rely on mocks alone.
+- Commit with the owner's GitHub noreply email (`5106537+rajsek@users.noreply.github.com`) so Vercel deploys are not blocked. Never merge a PR without the owner's word.
+- Dashboard: nothing generates before an idea is evaluated and approved; a "stop" verdict cannot be approved. Edits void an evaluation.
+- Generated parts must need no supports unless the template says so; state the print orientation.
+- Limits (RPM/RPD, Actions minutes) come from `config/config.json`; keep measured, estimated and unknown tags honest.

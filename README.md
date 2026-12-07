@@ -14,3 +14,8 @@ Create `templates/<name>/template.scad` and `schema.json` (parameters with range
 
 ## Publishing rules (checked Dec 2026, re-check before uploading)
 MakerWorld needs at least 3 real photos of your print, no upload API, tag AI-assisted models. Printables: label script/AI-made models, previews must match the file.
+
+## Dashboard and gallery
+The private gallery (`site/`, behind Vercel login) has a Dashboard page: free-limit tracker (GREEN/amber/red, each row tagged measured, estimated or unknown), an idea flow (propose, edit, evaluate, approve, generate) and a printed-models table with copy buttons. Model pages have an in-browser STL viewer (three.js, MIT, vendored in `site/vendor/`).
+Idea flow from the CLI: `cli.ts idea list|propose|edit|evaluate|approve|generate`, `cli.ts printed add|list`. The dashboard buttons are not connected yet (no generate service). Usage is logged to `state/usage.jsonl`; limits live in `config/config.json` under `limits`.
+Supports: templates declare supports false or true; with false, an overhang is a validation error, and each model states its print orientation.
