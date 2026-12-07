@@ -20,3 +20,18 @@ describe("parametric templates", () => {
     });
   }
 });
+
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { zip } from "../src/zip.ts";
+
+describe("zip", () => {
+  it("writes an archive that unzip accepts with the right contents", () => {
+    const d = mkdtempSync(join(tmpdir(), "z-")), f = join(d, "a.zip");
+    writeFileSync(f, zip([{ name: "a.stl", data: Buffer.from("solid x\nendsolid x\n") }, { name: "b.scad", data: Buffer.from("cube(1);") }]));
+    expect(execFileSync("unzip", ["-tq", f]).toString()).toContain("No errors");
+    expect(execFileSync("unzip", ["-p", f, "b.scad"]).toString()).toBe("cube(1);");
+  });
+});
