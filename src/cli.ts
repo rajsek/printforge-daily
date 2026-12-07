@@ -19,6 +19,18 @@ async function main(): Promise<number> {
     for (const d of listBundles(ROOT, cfg)) console.log(`rebuilt ${await rebuild(ROOT, cfg, d)}`);
     return 0;
   }
+  if (args[0] === "compat") {
+    const { compat } = await import("./compat.ts"); const { loadTemplates } = await import("./templates.ts"); const { join } = await import("node:path");
+    const bin = process.env.OPENSCAD_BIN;
+    if (!bin) throw new Error("set OPENSCAD_BIN to an official OpenSCAD 2021.01 binary");
+    const only = args[1];
+    let bad = 0;
+    for (const [name, t] of loadTemplates(join(ROOT, cfg.paths.templates))) {
+      if (only && only !== name) continue;
+      for (const r of await compat(t, bin)) { if (!r.ok) bad++; console.log(`${r.ok ? "ok  " : "FAIL"} ${name} | ${r.label} | ${r.part} | ${r.path} | ${r.detail}`); }
+    }
+    return bad ? 1 : 0;
+  }
   if (args[0] === "sweep") {
     const { sweep } = await import("./sweep.ts");
     const { loadTemplates } = await import("./templates.ts");
