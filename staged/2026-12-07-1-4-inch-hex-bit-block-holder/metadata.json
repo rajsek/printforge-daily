@@ -69,7 +69,7 @@
           28
         ],
         "thin_wall_fraction": 0,
-        "smallest_wall_mm": 2.81,
+        "smallest_wall_mm": 2.33,
         "overhang_fraction": 0.0013
       },
       "markers": {

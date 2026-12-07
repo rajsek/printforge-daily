@@ -63,7 +63,7 @@ function min_pitch(i) = i >= n - 2 ? cx(n - 1) - cx(n - 2) : min(cx(i + 1) - cx(
 marker_d = min(3, min_pitch(0) - 2.2);   // keeps at least 2.2 mm between neighbouring inlay recesses
 e = min(edge, height / 4);          // bottom and top edge chamfer, also stops elephant-foot flare
 groove = 0.7;                        // decorative recess depth, mm (wall >= 3 leaves >= 2.3 mm)
-hex_d = 5; hex_gap = 1.4;           // honeycomb pocket size and rib between pockets
+hex_d = 5; hex_gap = 2.2;           // honeycomb pocket size and rib between pockets (rib >= 2 mm so it counts as a wall)
 
 module marker_pos(i) {
     translate([cx(i), 0, (base + e) / 2]) rotate([-90, 0, 0]) children();
