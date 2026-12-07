@@ -21,7 +21,7 @@ hole_diameters: [6.5,6.5,6.5,6.5,6.5,6.5,6.5,6.5], wall: 4, depth: 20, base: 8
 - markers: {"faces":992,"volume_mm3":44.9,"bodies":8,"extents_mm":[78.6,0.8,3]}
 - assembly_extents_mm: [90.4,14.8,28]
 
-Licence: CC BY 4.0. Original parametric template, parameters chosen with AI assistance.
+Licence: Standard Digital File License. Personal printing use only. All rights reserved. Original parametric template, parameters chosen with AI assistance.
 
 ## Before you upload
 - [ ] Print it on your own printer and check it fits and works

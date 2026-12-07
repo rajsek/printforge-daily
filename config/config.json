@@ -57,12 +57,46 @@
       "bambu",
       "prusa"
     ],
-    "licence": "CC BY 4.0",
-    "disclose_ai": true
+    "licence": {
+      "default": "sdfl",
+      "by_template": {},
+      "options": {
+        "sdfl": {
+          "name": "Standard Digital File License",
+          "summary": "Personal printing use only. All rights reserved.",
+          "terms": "All rights reserved. You may download these files and print them for your own personal, non-commercial use. You may not copy, share, redistribute, re-upload, re-release, modify and publish, bundle or sell the files, or sell prints of them.",
+          "fallback": "ccbyncnd"
+        },
+        "ccbyncnd": {
+          "name": "CC BY-NC-ND 4.0",
+          "summary": "Share unmodified with credit, non-commercial only.",
+          "terms": "Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (https://creativecommons.org/licenses/by-nc-nd/4.0/). Others may share the unmodified files with credit and not for commercial use. Note: this allows free redistribution of the files.",
+          "fallback": null
+        },
+        "allrights": {
+          "name": "All rights reserved",
+          "summary": "No licence granted to others. Private use only.",
+          "terms": "All rights reserved. No licence is granted to others. Not for copying, redistribution, re-release or sale.",
+          "fallback": "sdfl"
+        }
+      }
+    },
+    "disclose_ai": true,
+    "owner": "Raja Sekar D"
   },
   "paths": {
     "templates": "templates",
     "staged": "staged",
-    "history": "state/history.jsonl"
+    "history": "state/history.jsonl",
+    "status": "state/status.json",
+    "site": "site"
+  },
+  "publish": {
+    "categories": {
+      "bit_holder": "Tools / Tool organizers (suggestion, check the live category list)",
+      "cable_clip": "Household / Cable management (suggestion, check the live category list)"
+    },
+    "makerworld_upload_url": "https://makerworld.com",
+    "printables_upload_url": "https://www.printables.com"
   }
 }

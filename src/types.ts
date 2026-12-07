@@ -6,9 +6,13 @@ export interface Config {
   repair: { max_attempts: number };
   dedup: { window_days: number };
   calendar: { enabled: boolean; events_file: string; lead_days_min: number; lead_days_max: number };
-  content: { blocked_terms: string[]; licence: string; disclose_ai: boolean };
-  paths: { templates: string; staged: string; history: string };
+  content: { blocked_terms: string[]; licence: LicenceConfig; disclose_ai: boolean; owner: string };
+  publish: { categories: Record<string, string>; makerworld_upload_url: string; printables_upload_url: string };
+  paths: { templates: string; staged: string; history: string; status: string; site: string };
 }
+
+export interface LicenceOption { name: string; summary: string; terms: string; fallback: string | null }
+export interface LicenceConfig { default: string; by_template: Record<string, string>; options: Record<string, LicenceOption> }
 
 export type ParamValue = number | number[];
 export type Params = Record<string, ParamValue>;

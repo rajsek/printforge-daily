@@ -7,7 +7,9 @@
   "scripts": {
     "run:daily": "tsx src/cli.ts run",
     "run:offline": "tsx src/cli.ts run --offline",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p web --noEmit",
+    "refresh": "tsx src/cli.ts refresh",
+    "gallery": "tsx src/cli.ts gallery && tsc -p web --outDir site --rootDir web",
     "test": "vitest run"
   },
   "engines": {"node": ">=20"},

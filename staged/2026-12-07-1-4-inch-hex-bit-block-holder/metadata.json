@@ -27,7 +27,7 @@
     "base": 8
   },
   "date": "2026-12-07",
-  "licence": "CC BY 4.0",
+  "licence": "sdfl",
   "ai_assisted": true,
   "parts": [
     {
@@ -86,5 +86,6 @@
     "Check the title, tags and description match what you printed",
     "Slice in Bambu Studio and upload the .3mf as the print profile",
     "Upload by hand (there is no upload API and bots are not allowed)"
-  ]
+  ],
+  "licence_name": "Standard Digital File License"
 }

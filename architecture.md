@@ -29,3 +29,13 @@ flowchart LR
 - The 2 mm wall check is a sampled ray test. Features smaller than about 0.1% of the surface can slip through.
 - Overhang is an estimate. Real printability needs a real print.
 - Gemini free-tier quota is not read by the code. Read it in AI Studio.
+
+## Gallery and licence (added 2026-12-07)
+
+Decision trade-offs: a static site (no server, no database) was chosen over a live app because the data is a few dozen folders that change three times a week, it costs nothing, and the output is host-neutral, so Vercel Hobby or Cloudflare Pages can serve it. Search runs in the browser over gallery.json. Privacy comes from the host (login in front of the site), not from the code. STL files are not copied into the site, only previews and the publish text.
+
+- `npm run refresh`: re-applies the licence config and regenerates LICENSE.txt and publish.md for every staged bundle (src/refresh.ts).
+- `npm run gallery`: refresh, then build site/ (src/gallery.ts) and compile web/app.ts to site/app.js with tsc. site/ is not committed.
+- Licence: `config.content.licence` holds the default id (`sdfl`, personal printing use only, all rights reserved), a per-template override map and the option texts, each with a fallback id for the upload form. Changing a licence is a config edit, then `npm run refresh`.
+- Status of each model (staged, printed, uploaded) lives in `state/status.json` as `{ "<folder>": { "status": "printed", "note": "..." } }`.
+- Nothing publishes. publish.md is a copy-and-paste guide for a manual upload.

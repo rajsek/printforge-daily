@@ -1,0 +1,87 @@
+/** Builds a host-neutral static gallery into cfg.paths.site. Previews and publish guides only; STL files stay in the repo. */
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { AI_DISCLOSURE, CHECKLIST } from "./guide.ts";
+import { resolveLicence } from "./licence.ts";
+import { listBundles } from "./refresh.ts";
+import type { Config } from "./types.ts";
+
+export type Status = "staged" | "printed" | "uploaded";
+export interface GalleryItem {
+  slug: string; title: string; description: string; tags: string[]; template: string; date: string;
+  licence: string; licence_id: string; status: Status; note: string; image: string; page: string;
+}
+
+export const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function readStatus(root: string, cfg: Config): Record<string, { status: Status; note?: string }> {
+  const p = join(root, cfg.paths.status);
+  return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : {};
+}
+
+const CSS = `:root{--bg:#f6f7f9;--fg:#1c2330;--mut:#667085;--card:#fff;--line:#e3e7ee;--acc:#2455d6}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:var(--bg);color:var(--fg)}
+header{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}h1{margin:0;font-size:20px}header p{margin:2px 0 0;color:var(--mut);font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:20px 24px 60px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}.bar input,.bar select{padding:9px 11px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}.bar input{flex:1;min-width:220px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;color:inherit;display:block}.card:hover{border-color:var(--acc)}
+.card img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#eef1f6;display:block}.card>div{padding:12px 14px}.card h3{margin:0 0 4px;font-size:15px}
+.meta{color:var(--mut);font-size:12.5px}.tag{display:inline-block;background:#eef1f6;border-radius:99px;padding:1px 8px;margin:2px 4px 0 0;font-size:12px}
+.badge{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;background:#fff3cd}.badge.printed{background:#d1ecf1}.badge.uploaded{background:#d4edda}
+.empty{color:var(--mut);padding:30px 0}
+.page{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:14px}.page img.hero{max-width:100%;border-radius:8px;background:#eef1f6}
+.field{margin:16px 0}.field h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);margin:0 0 6px;display:flex;gap:10px;align-items:center}
+.field pre{white-space:pre-wrap;margin:0;background:#f6f7f9;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:inherit}
+button.copy{font:12px system-ui;padding:2px 9px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer}
+a{color:var(--acc)}ul.check{list-style:none;padding:0}ul.check li{margin:6px 0}`;
+
+const shell = (title: string, body: string, root = "") =>
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>${esc(title)}</title><style>${CSS}</style></head><body><header><h1><a href="${root}./" style="color:inherit;text-decoration:none">printforge gallery</a></h1><p>Private. Staged models only, nothing here is published.</p></header><main>${body}</main><script type="module" src="${root}app.js"></script></body></html>`;
+
+function field(label: string, text: string, copy = true): string {
+  return `<div class="field"><h2>${esc(label)}${copy ? `<button class="copy" type="button">Copy</button>` : ""}</h2><pre>${esc(text)}</pre></div>`;
+}
+
+export function buildGallery(root: string, cfg: Config): GalleryItem[] {
+  const site = join(root, cfg.paths.site);
+  rmSync(site, { recursive: true, force: true });
+  mkdirSync(join(site, "m"), { recursive: true });
+  const status = readStatus(root, cfg);
+  const items: GalleryItem[] = [];
+  for (const dir of listBundles(root, cfg)) {
+    const src = join(root, cfg.paths.staged, dir);
+    const meta = JSON.parse(readFileSync(join(src, "metadata.json"), "utf8"));
+    const lic = resolveLicence(cfg, meta.template, meta.licence);
+    const out = join(site, "m", dir);
+    mkdirSync(out, { recursive: true });
+    if (existsSync(join(src, "preview.png"))) copyFileSync(join(src, "preview.png"), join(out, "preview.png"));
+    const st = status[dir]?.status ?? "staged";
+    const note = status[dir]?.note ?? "";
+    const pr = meta.print;
+    const guide = readFileSync(join(src, "publish.md"), "utf8");
+    const body = `<p><a href="../../">&larr; All models</a></p><div class="page">
+<h1 style="margin-top:0">${esc(meta.title)} <span class="badge ${st}">${st}</span></h1>
+<img class="hero" src="preview.png" alt="Rendered preview of ${esc(meta.title)}">
+<p class="meta">A render, not a photo. ${esc(meta.template)} &middot; ${esc(meta.date)} &middot; ${esc(lic.option.name)}</p>
+${field("Title", meta.title)}${field("Description", meta.description)}${field("Tags", (meta.tags as string[]).join(", "))}
+${field("Category (suggestion)", cfg.publish.categories[meta.template] ?? "Pick the closest category", false)}
+${field("Licence to tick", `${lic.option.name}. ${lic.option.summary}${lic.fallback ? ` Fallback if not listed: ${lic.fallback.option.name}.` : ""} Check the dropdown on the live form.`)}
+${field("AI disclosure", AI_DISCLOSURE)}
+${field("Print settings", `Layer height ${pr.layer_height} mm, infill ${pr.infill_percent}%, ${pr.walls} walls, supports ${pr.supports ? "yes" : "no"}. ${pr.notes}`)}
+<div class="field"><h2>Parts</h2><pre>${esc((meta.parts as { file: string; colour_hint: string }[]).map((p) => `${p.file}${p.colour_hint ? ` (${p.colour_hint})` : ""}`).join("\n"))}</pre></div>
+<div class="field"><h2>Upload steps</h2><ul class="check">${CHECKLIST.map((c, i) => `<li><label><input type="checkbox" data-key="${esc(dir)}:${i}"> ${esc(c)}</label></li>`).join("")}</ul>
+<p>MakerWorld: <a href="${esc(cfg.publish.makerworld_upload_url)}" rel="noreferrer">${esc(cfg.publish.makerworld_upload_url)}</a> (website upload only, log in, then Upload). Printables: <a href="${esc(cfg.publish.printables_upload_url)}" rel="noreferrer">${esc(cfg.publish.printables_upload_url)}</a>.</p></div>
+${field("Full publish guide (publish.md)", guide)}
+${note ? field("Note", note, false) : ""}
+<p class="meta">STL files are in the private repo under staged/${esc(dir)}/.</p></div>`;
+    writeFileSync(join(out, "index.html"), shell(meta.title, body, "../../"));
+    items.push({ slug: dir, title: meta.title, description: meta.description, tags: meta.tags, template: meta.template, date: meta.date,
+      licence: lic.option.name, licence_id: lic.id, status: st, note, image: `m/${dir}/preview.png`, page: `m/${dir}/` });
+  }
+  items.sort((a, b) => b.date.localeCompare(a.date));
+  writeFileSync(join(site, "gallery.json"), JSON.stringify(items, null, 2));
+  writeFileSync(join(site, "robots.txt"), "User-agent: *\nDisallow: /\n");
+  writeFileSync(join(site, "index.html"), shell("printforge gallery", `<div class="bar"><input id="q" type="search" placeholder="Search title, tags, description" autocomplete="off"><select id="f-template"><option value="">All templates</option></select><select id="f-licence"><option value="">All licences</option></select><select id="f-status"><option value="">Any status</option><option>staged</option><option>printed</option><option>uploaded</option></select></div><p class="meta" id="count"></p><div class="grid" id="grid"></div>`));
+  return items;
+}
