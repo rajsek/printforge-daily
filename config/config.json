@@ -1,0 +1,67 @@
+{
+  "gemini": {
+    "base_url": "https://generativelanguage.googleapis.com/v1beta",
+    "model": "gemini-2.5-flash",
+    "fallback_models": [
+      "gemini-2.5-flash-lite",
+      "gemini-flash-latest"
+    ],
+    "timeout_seconds": 60,
+    "max_calls_per_run": 8,
+    "retries_per_model": 2,
+    "backoff_ms": 2000
+  },
+  "openscad": {
+    "timeout_seconds": 120
+  },
+  "printer": {
+    "name": "Bambu Lab P1S",
+    "bed_x": 256,
+    "bed_y": 256,
+    "bed_z": 256,
+    "bed_margin": 5
+  },
+  "validation": {
+    "min_wall_mm": 2.0,
+    "wall_sample_points": 5000,
+    "wall_fail_fraction": 0.001,
+    "overhang_angle_deg": 45,
+    "overhang_support_fraction": 0.02
+  },
+  "repair": {
+    "max_attempts": 3
+  },
+  "dedup": {
+    "window_days": 14
+  },
+  "calendar": {
+    "enabled": false,
+    "events_file": "data/events.json",
+    "lead_days_min": 7,
+    "lead_days_max": 21
+  },
+  "content": {
+    "blocked_terms": [
+      "nike",
+      "adidas",
+      "fifa",
+      "uefa",
+      "nfl",
+      "nba",
+      "disney",
+      "marvel",
+      "pokemon",
+      "nintendo",
+      "lego",
+      "bambu",
+      "prusa"
+    ],
+    "licence": "CC BY 4.0",
+    "disclose_ai": true
+  },
+  "paths": {
+    "templates": "templates",
+    "staged": "staged",
+    "history": "state/history.jsonl"
+  }
+}

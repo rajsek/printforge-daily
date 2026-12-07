@@ -1,0 +1,18 @@
+{
+  "name": "cable_clip",
+  "summary": "Clamp that slides over a desk edge and holds 1 to 4 cables in snap-in slots. Prints flat, no supports.",
+  "parts": [{"name": "body", "check_wall": true, "colour_hint": "single colour"}],
+  "params": {
+    "desk_thickness": {"type": "number", "min": 12, "max": 50, "default": 25, "description": "Desk top thickness in mm"},
+    "clamp_depth": {"type": "number", "min": 20, "max": 50, "default": 30, "description": "Arm reach over the desk in mm"},
+    "width": {"type": "number", "min": 12, "max": 40, "default": 20, "description": "Clip width in mm"},
+    "cable_diameter": {"type": "number", "min": 3, "max": 10, "default": 6, "description": "Cable diameter in mm"},
+    "cable_count": {"type": "int", "min": 1, "max": 4, "default": 2, "description": "Number of cable slots"}
+  },
+  "offline": {
+    "title": "Desk Edge Cable Clip, 2 Cable Slots",
+    "description": "A clamp that slides over the edge of a desk and holds charging cables in snap-in slots so they stop falling behind the desk. Adjustable for desk thickness and cable size.",
+    "tags": ["cable management", "desk", "organizer", "parametric"]
+  },
+  "print": {"layer_height": 0.2, "infill_percent": 20, "walls": 4, "supports": false, "notes": "Lay the clip on its side so the C-shape is visible from above; layers then run around the arms. PLA may be stiff, PETG flexes better for the cable slots."}
+}

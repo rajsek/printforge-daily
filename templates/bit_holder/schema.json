@@ -1,0 +1,71 @@
+{
+  "name": "bit_holder",
+  "summary": "Block with one row of holes for drill bits or hex bits. Optional contrasting inlay discs under each hole.",
+  "parts": [
+    {
+      "name": "body",
+      "check_wall": true,
+      "colour_hint": "main colour"
+    },
+    {
+      "name": "markers",
+      "check_wall": false,
+      "colour_hint": "contrast colour, printed as inlay"
+    }
+  ],
+  "params": {
+    "hole_diameters": {
+      "type": "list",
+      "min_len": 3,
+      "max_len": 10,
+      "item_min": 1.5,
+      "item_max": 13,
+      "default": [
+        3,
+        4,
+        5,
+        6,
+        8
+      ],
+      "description": "Bit shank diameters in mm, left to right"
+    },
+    "wall": {
+      "type": "number",
+      "min": 3,
+      "max": 6,
+      "default": 3,
+      "description": "Wall between holes in mm"
+    },
+    "depth": {
+      "type": "number",
+      "min": 12,
+      "max": 45,
+      "default": 25,
+      "description": "Hole depth in mm"
+    },
+    "base": {
+      "type": "number",
+      "min": 7,
+      "max": 14,
+      "default": 7,
+      "description": "Solid floor in mm (7 or more keeps 2 mm under the colour inlays)"
+    }
+  },
+  "offline": {
+    "title": "Drill Bit Holder Block, 3 to 8 mm",
+    "description": "A simple parametric block that holds drill bits or hex bits upright by size. Each hole has 0.3 mm clearance. Small inlay discs under each hole can be printed in a second colour.",
+    "tags": [
+      "tool organizer",
+      "drill bits",
+      "workshop",
+      "parametric"
+    ]
+  },
+  "print": {
+    "layer_height": 0.2,
+    "infill_percent": 15,
+    "walls": 3,
+    "supports": false,
+    "notes": "Print flat on the base. Marker discs are optional inlays; pause or use a multi-colour setup for them."
+  }
+}
