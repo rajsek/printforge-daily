@@ -43,7 +43,7 @@ describe("pipeline (real OpenSCAD compile, real validation, real render)", () =>
   it("rejects a design with thin walls found by the mesh check", async () => {
     const root = tempRoot();
     const f = join(root, "templates/cable_clip/template.scad");
-    writeFileSync(f, readFileSync(f, "utf8").replace("t = 3;", "t = 1;"));
+    writeFileSync(f, readFileSync(f, "utf8").replace("t = arm_thickness;", "t = 1;"));
     await expect(run({ cfg, root, today: "2026-12-08", templateName: "cable_clip", log: quiet })).rejects.toThrow(/wall under 2/);
     expect(readFileSync(join(root, "state/history.jsonl"), "utf8")).toBe("");
   }, 60_000);
