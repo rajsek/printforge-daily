@@ -1,5 +1,6 @@
 import { loadConfig, ROOT } from "./config.ts";
 import { Budget, geminiProposer } from "./llm.ts";
+import { logUsage, usagePath } from "./usage.ts";
 import { buildGallery } from "./gallery.ts";
 import { listBundles, refreshBundle } from "./refresh.ts";
 import { RunFailed, RunSkipped, run } from "./pipeline.ts";
@@ -47,6 +48,37 @@ async function main(): Promise<number> {
     console.log(`sweep: ${total - failed}/${total} points passed`);
     return failed ? 1 : 0;
   }
+  if (args[0] === "printed") {
+    const { addPrinted, loadPrinted, printedPath, tableMarkdown } = await import("./printed.ts");
+    if (args[1] === "add") {
+      const slug = opt("slug") ?? "", all = loadPrinted(printedPath(ROOT));
+      const meta = listBundles(ROOT, cfg).includes(slug) ? JSON.parse((await import("node:fs")).readFileSync(`${ROOT}/${cfg.paths.staged}/${slug}/metadata.json`, "utf8")) : null;
+      if (!meta) throw new Error(`unknown staged model '${slug}'`);
+      addPrinted(printedPath(ROOT), { slug, title: meta.title, template: meta.template, printed_on: opt("date") ?? new Date().toISOString().slice(0, 10), material: opt("material") ?? "PLA", result: (opt("result") ?? "ok") as "ok", notes: opt("notes") ?? "", params: meta.params });
+      console.log(`marked printed: ${slug} (${all.length + 1} rows)`);
+    } else console.log(tableMarkdown(loadPrinted(printedPath(ROOT))));
+    return 0;
+  }
+  if (args[0] === "idea") {
+    const ideas = await import("./ideas.ts"), { geminiJson } = await import("./llm.ts");
+    const budget = new Budget(cfg.gemini.manual_max_calls, (e) => logUsage(usagePath(ROOT), { ts: new Date().toISOString(), kind: "gemini", ...e }));
+    const llm: import("./ideas.ts").JsonFn = (c) => geminiJson(cfg, budget, c);
+    const id = opt("id") ?? "", cmd = args[1];
+    if (cmd === "list") { for (const i of ideas.listIdeas(ROOT)) console.log(`${i.id} [${i.status}] ${i.title}${i.evaluation ? ` (${i.evaluation.verdict})` : ""}`); return 0; }
+    if (cmd === "propose") { console.log(JSON.stringify(await ideas.proposeIdea(cfg, ROOT, llm, { ownerText: opt("text") }), null, 2)); return 0; }
+    if (cmd === "edit") { console.log(JSON.stringify(ideas.editIdea(ROOT, id, { ...(opt("title") ? { title: opt("title")! } : {}), ...(opt("what") ? { what: opt("what")! } : {}), ...(opt("why") ? { why: opt("why")! } : {}) }), null, 2)); return 0; }
+    if (cmd === "evaluate") { console.log(JSON.stringify(await ideas.evaluateIdea(cfg, ROOT, id, llm), null, 2)); return 0; }
+    if (cmd === "approve") { console.log(JSON.stringify(ideas.approveIdea(ROOT, id), null, 2)); return 0; }
+    if (cmd === "generate") {
+      const i = ideas.getIdea(ROOT, id);
+      if (i.status !== "approved") throw new Error(`idea is '${i.status}': only an approved idea can be generated`);
+      logUsage(usagePath(ROOT), { ts: new Date().toISOString(), kind: "actions", workflow: "generate", minutes_est: cfg.limits.actions.est_minutes_generate_run });
+      const gcfg = { ...cfg, gemini: { ...cfg.gemini, model: cfg.gemini.manual_models[0], fallback_models: cfg.gemini.manual_models.slice(1) } };
+      const out = await run({ cfg: gcfg, root: ROOT, today: new Date().toISOString().slice(0, 10), proposer: geminiProposer(gcfg, budget), templateName: i.template!, idea: `${i.title}: ${i.what}` });
+      ideas.markGenerated(ROOT, id, out.split("/").pop()!); console.log(`generated ${out}`); return 0;
+    }
+    console.error("usage: cli.ts idea list|propose [--text T]|edit --id I [--title --what --why]|evaluate --id I|approve --id I|generate --id I"); return 2;
+  }
   if (args[0] === "gallery") {
     for (const d of listBundles(ROOT, cfg)) refreshBundle(ROOT, cfg, d);
     const items = buildGallery(ROOT, cfg);
@@ -55,7 +87,8 @@ async function main(): Promise<number> {
   }
   if (args[0] !== "run") { console.error("usage: cli.ts run [--offline] [--template NAME] [--date YYYY-MM-DD] [--config PATH] | refresh | gallery"); return 2; }
   const today = opt("date") ?? new Date().toISOString().slice(0, 10);
-  const proposer = flag("offline") ? undefined : geminiProposer(cfg, new Budget(cfg.gemini.max_calls_per_run));
+  const proposer = flag("offline") ? undefined : geminiProposer(cfg, new Budget(cfg.gemini.max_calls_per_run, (e) => logUsage(usagePath(ROOT), { ts: new Date().toISOString(), kind: "gemini", ...e })));
+  if (!flag("offline")) logUsage(usagePath(ROOT), { ts: new Date().toISOString(), kind: "actions", workflow: "daily-stage", minutes_est: cfg.limits.actions.est_minutes_scheduled_run });
   try { await run({ cfg, root: ROOT, today, proposer, templateName: opt("template") }); return 0; }
   catch (e) {
     if (e instanceof RunSkipped) { console.log(`::warning::run skipped, nothing staged: ${e.message}`); return 0; }

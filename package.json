@@ -14,10 +14,13 @@
     "gallery": "tsx src/cli.ts gallery && tsc -p web --outDir site --rootDir web",
     "test": "vitest run"
   },
-  "engines": {"node": ">=20"},
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "@resvg/resvg-js": "^2.6.2",
-    "openscad-wasm-prebuilt": "1.2.0"
+    "openscad-wasm-prebuilt": "1.2.0",
+    "three": "^0.170.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

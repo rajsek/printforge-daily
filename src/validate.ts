@@ -17,7 +17,7 @@ export function wallCheck(m: Mesh, minWall: number, samples: number) {
   return { fraction: hits ? below / hits : 0, smallest };
 }
 
-export function validatePart(name: string, m: Mesh, checkWall: boolean, cfg: Config, rep: Report) {
+export function validatePart(name: string, m: Mesh, checkWall: boolean, cfg: Config, rep: Report, noSupports = false) {
   const v = cfg.validation;
   if (nTris(m) === 0) { rep.errors.push(`${name}: mesh is empty`); return; }
   const topo = topology(m), vol = volume(m), b = bounds(m);
@@ -42,7 +42,11 @@ export function validatePart(name: string, m: Mesh, checkWall: boolean, cfg: Con
     total += area; if (n[2] < limit && zc > b.min[2] + 0.2) over += area;
   }
   stat.overhang_fraction = r(over / total, 4);
-  if (over / total > v.overhang_support_fraction) rep.warnings.push(`${name}: about ${((over / total) * 100).toFixed(1)}% of the surface is steep overhang, supports may be needed`);
+  if (over / total > v.overhang_support_fraction) {
+    // A template that promises "no supports" must keep its promise: steep unsupported area is an error, otherwise only a warning.
+    const msg = `${name}: about ${((over / total) * 100).toFixed(1)}% of the surface is steep overhang (over ${v.overhang_angle_deg} degrees), ${noSupports ? "but this design is meant to print without supports" : "supports may be needed"} (face-angle estimate, not a slicer result)`;
+    (noSupports ? rep.errors : rep.warnings).push(msg);
+  }
 }
 
 export function validateBed(meshes: Mesh[], cfg: Config, rep: Report) {
@@ -57,7 +61,7 @@ export function validateBed(meshes: Mesh[], cfg: Config, rep: Report) {
 export function validateModel(t: Template, meshes: Record<string, Mesh>, cfg: Config): Report {
   const rep: Report = { errors: [], warnings: [], stats: {} };
   const flags = new Map(t.schema.parts.map((p) => [p.name, p.check_wall]));
-  for (const [name, m] of Object.entries(meshes)) validatePart(name, m, flags.get(name) ?? true, cfg, rep);
+  for (const [name, m] of Object.entries(meshes)) validatePart(name, m, flags.get(name) ?? true, cfg, rep, !t.schema.print.supports);
   if (!rep.errors.length) validateBed(Object.values(meshes), cfg, rep);
   return rep;
 }

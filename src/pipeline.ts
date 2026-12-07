@@ -3,6 +3,7 @@ import { join } from "node:path";
 import * as calendar from "./calendar.ts";
 import { checkListing } from "./content.ts";
 import * as history from "./history.ts";
+import { loadPrinted, printedPath, promptLines } from "./printed.ts";
 import { LlmUnavailable, type Proposer } from "./llm.ts";
 import { parseAsciiStl } from "./mesh.ts";
 import { writeBundle } from "./package.ts";
@@ -16,7 +17,7 @@ import { validateModel } from "./validate.ts";
 export class RunSkipped extends Error {}
 export class RunFailed extends Error {}
 
-export interface RunOptions { cfg: Config; root: string; today: string; proposer?: Proposer; templateName?: string; log?: (s: string) => void }
+export interface RunOptions { cfg: Config; root: string; today: string; proposer?: Proposer; templateName?: string; idea?: string; log?: (s: string) => void }
 
 export async function run(o: RunOptions): Promise<string> {
   const { cfg, root, today } = o, log = o.log ?? console.log;
@@ -25,13 +26,14 @@ export async function run(o: RunOptions): Promise<string> {
   const name = o.templateName ?? history.leastUsedTemplate(entries, [...templates.keys()]);
   const t = templates.get(name);
   if (!t) throw new RunFailed(`unknown template '${name}'`);
-  const theme = calendar.upcomingTheme(cfg, today, root);
+  const theme = o.idea ? `Build this owner-approved idea (stay within the template): ${o.idea}` : calendar.upcomingTheme(cfg, today, root);
   const titles = history.recent(entries, today, cfg.dedup.window_days).map((e) => e.title);
+  const printed = promptLines(loadPrinted(printedPath(root)));
   const problems: string[] = [], log_: string[] = [];
   log(`template=${name} theme=${theme ?? "none"} mode=${o.proposer ? "gemini" : "offline"}`);
   for (let attempt = 1; attempt <= cfg.repair.max_attempts; attempt++) {
     try {
-      const proposal: Proposal = o.proposer ? await o.proposer(t, titles, theme, problems) : { params: defaults(t), ...t.schema.offline };
+      const proposal: Proposal = o.proposer ? await o.proposer(t, titles, theme, problems, printed) : { params: defaults(t), ...t.schema.offline };
       const params = validateParams(t, proposal.params ?? {});
       const bad = checkListing(proposal, cfg);
       if (bad.length) throw new ParamError(bad.join("; "));

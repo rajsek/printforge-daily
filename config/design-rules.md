@@ -5,4 +5,6 @@ FDM design rules (Bambu P1S, 0.4 mm nozzle). Sources: xometry.pro/en/articles/fd
 - Chamfer or round outer edges (helps first layer and handling); keep decoration at least 2.5 mm away from edges.
 - Pick the "style" option that suits the use; do not choose a decorative style when strength matters.
 - Use presets as starting points when one matches the real use; set every list entry to a real, common size.
-- Print in the given orientation without supports. Design for a plain-looking, useful object, not novelty.
+- Supports: the goal is NO supports. Every design must print in one stated orientation (largest flat face on the bed) with no support material. Keep overhangs under 45 degrees, bridges under 5 mm, use chamfers instead of flat undersides, and split into parts if a feature would need supports.
+- In the description or print notes, state the print orientation and say supports are not needed.
+- Design for a plain-looking, useful object, not novelty.
