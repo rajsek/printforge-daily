@@ -59,11 +59,11 @@ describe("gemini client", () => {
     expect(f).toHaveBeenCalledTimes(3);
   });
   it("falls back to the next model after repeated 503", async () => {
-    const f = vi.fn().mockImplementation(async (url: string) => (String(url).includes("2.5-flash-lite") ? res(200, good) : res(503)));
+    const f = vi.fn().mockImplementation(async (url: string) => (String(url).includes(cfg.gemini.fallback_models[1]) ? res(200, good) : res(503)));
     await call(f);
     const urls = f.mock.calls.map((c) => String(c[0]));
-    expect(urls.some((u) => u.includes("models/gemini-2.5-flash:"))).toBe(true);
-    expect(urls.at(-1)).toContain("gemini-2.5-flash-lite");
+    expect(urls.some((u) => u.includes(`models/${cfg.gemini.model}:`))).toBe(true);
+    expect(urls.at(-1)).toContain(cfg.gemini.fallback_models[1]);
   });
   it("sends the key in a header, never in the URL", async () => {
     const f = vi.fn().mockResolvedValue(res(200, good));
