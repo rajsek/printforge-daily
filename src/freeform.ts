@@ -12,7 +12,8 @@ export const FORBIDDEN = [/\b(include|use)\s*</, /\b(import|surface)\s*\(/, /\bi
 const MAX_SCAD_CHARS = 20_000;
 
 export const FREEFORM_SYSTEM = "You write OpenSCAD for a 3D printer (Bambu Lab P1S, 0.4 mm nozzle, PLA). Reply with JSON only: " +
-  "{\"title\": str (max 60 chars, generic, no brand names), \"description\": str (2 sentences, plain), \"scad\": \"<complete OpenSCAD source>\"}. " +
+  "{\"title\": str (max 60 chars, generic, no brand names), \"description\": str (2 sentences, plain), \"kind\": str (2 to 3 words, the kind of object, e.g. phone stand), " +
+  "\"buyer\": str (who would buy it and why, one sentence), \"price_min_inr\": int, \"price_max_inr\": int (a plausible Indian online retail price range for a printed item), \"colours\": [str] (2 to 4), \"personalisation\": str (an option like name or initial, or \"none\"), \"scad\": \"<complete OpenSCAD source>\"}. " +
   "Rules: millimetres; put the main sizes at the top as variables with comments; ONE single solid in one piece (union everything, no floating parts); " +
   "the model must sit on z=0 in its best print orientation with the largest flat face on the bed; walls at least 2 mm; keep overhangs under 45 degrees where it costs little, supports are allowed when really needed; " +
   "use only built-in OpenSCAD (cube, cylinder, sphere, hull, difference, union, rotate_extrude, linear_extrude, polygon, translate, rotate, minkowski sparingly); " +
@@ -43,8 +44,9 @@ export function compileScad(scad: string, timeoutMs: number): Promise<{ stl: str
   });
 }
 
+export interface Sale { kind: string; buyer: string; price_min_inr: number; price_max_inr: number; colours: string[]; personalisation: string }
 export interface FreeformResult {
-  ok: boolean; attempts: number; calls: number; title: string; description: string; scad: string; stl?: string; mesh?: Mesh; report?: Report;
+  ok: boolean; sale?: Sale; attempts: number; calls: number; title: string; description: string; scad: string; stl?: string; mesh?: Mesh; report?: Report;
   failures: string[]; supports_estimate?: string; ai_written: true;
 }
 
@@ -68,10 +70,11 @@ export async function generateFreeform(o: FreeformOptions): Promise<FreeformResu
   for (let a = 1; a <= o.maxRetries + 1; a++) {
     res.attempts = a;
     const prompt = `Idea from the owner: ${o.idea}` + (feedback ? `\n\nYour previous attempt failed. Fix exactly this and return the full corrected JSON:\n${feedback}` : "");
-    let r: { title?: string; description?: string; scad?: string };
+    let r: { title?: string; description?: string; scad?: string; kind?: string; buyer?: string; price_min_inr?: number; price_max_inr?: number; colours?: string[]; personalisation?: string };
     try { res.calls++; r = await geminiJson(o.cfg, o.budget, { system: FREEFORM_SYSTEM, prompt, models: o.models, purpose: "freeform-code", temperature: a === 1 ? 0.4 : 0.2 }, o.env, o.fetchImpl); }
     catch (e) { res.failures.push(`attempt ${a}: AI unavailable (${(e as Error).message.slice(0, 120)})`); log(res.failures.at(-1)!); return res; }
     const scad = String(r.scad ?? ""); res.scad = scad; res.title = String(r.title ?? "").slice(0, 80); res.description = String(r.description ?? "");
+    res.sale = { kind: String(r.kind ?? "").toLowerCase().slice(0, 40), buyer: String(r.buyer ?? "").slice(0, 200), price_min_inr: Math.round(Number(r.price_min_inr) || 0), price_max_inr: Math.round(Number(r.price_max_inr) || 0), colours: (Array.isArray(r.colours) ? r.colours : []).slice(0, 4).map((c) => String(c).slice(0, 20)), personalisation: String(r.personalisation ?? "none").slice(0, 80) };
     let probs = sanitizeScad(scad);
     let stl: string | undefined, mesh: Mesh | undefined; const rep: Report = { errors: [], warnings: [], stats: {} };
     if (!probs.length) {

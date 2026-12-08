@@ -4,7 +4,9 @@ export interface Config {
   printer: { name: string; bed_x: number; bed_y: number; bed_z: number; bed_margin: number };
   validation: { min_wall_mm: number; wall_sample_points: number; wall_fail_fraction: number; overhang_angle_deg: number; overhang_support_fraction: number };
   repair: { max_attempts: number };
-  dedup: { window_days: number; unique_kind_days: number };
+  dedup: { window_days: number; unique_kind_days: number }
+  market: { pla_inr_per_kg: number; density_g_cm3: number; fill_factor: number; grams_per_hour: number; electricity_inr_per_hour: number; shipping_inr: [number, number] }
+  freeform: { max_retries: number; daily_attempts: number; models: string[]; previews_dir: string };
   calendar: { enabled: boolean; events_file: string; lead_days_min: number; lead_days_max: number };
   content: { blocked_terms: string[]; licence: LicenceConfig; disclose_ai: boolean; owner: string };
   publish: { categories: Record<string, string>; makerworld_upload_url: string; printables_upload_url: string };

@@ -111,6 +111,23 @@ async function main(): Promise<number> {
     if (cmd === "reject") { console.log(JSON.stringify(ideas.rejectIdea(ROOT, id), null, 2)); return 0; }
     console.error("usage: cli.ts idea list|propose [--text T]|edit --id I [--title --what --why]|evaluate --id I|approve --id I|generate --id I"); return 2;
   }
+  if (args[0] === "freeform") {
+    // freeform --idea "text" [--date YYYY-MM-DD]. Makes ONE preview (never published, never in the publish guide).
+    const { generateFreeform } = await import("./freeform.ts");
+    const { capCheck, kindTaken, logAttempt, writePreview } = await import("./previews.ts");
+    const cfg = loadConfig(), get = (f: string) => { const k = args.indexOf(f); return k >= 0 ? args[k + 1] : undefined; };
+    const idea = get("--idea"), today = get("--date") ?? new Date().toISOString().slice(0, 10);
+    if (!idea) { console.error('usage: cli.ts freeform --idea "text" [--date YYYY-MM-DD]'); return 2; }
+    const cap = capCheck(ROOT, cfg, today);
+    if (!cap.ok) { console.log(`::warning::${cap.reason}`); return 0; }
+    const logu = (e: { model: string; status: number; purpose: string }) => logUsage(usagePath(ROOT), { ts: new Date().toISOString(), kind: "gemini", ...e });
+    const r = await generateFreeform({ cfg, idea, budget: new Budget((cfg.freeform.max_retries + 1) * 2, logu), models: get("--models")?.split(",") ?? cfg.freeform.models, maxRetries: cfg.freeform.max_retries, log: console.log });
+    logAttempt(ROOT, { date: today, idea, ok: r.ok, calls: r.calls, attempts: r.attempts, kind: r.sale?.kind });
+    if (!r.ok) { console.log(`::warning::free-form failed after ${r.attempts} attempt(s): ${r.failures.at(-1) ?? "no result"}`); return 0; }
+    if (r.sale && kindTaken(ROOT, cfg, r.sale.kind, today)) { console.log(`::warning::kind '${r.sale.kind}' already made in the last ${cfg.dedup.unique_kind_days} days; not saved (variety rule)`); return 0; }
+    console.log(`preview written: ${writePreview(ROOT, cfg, today, r)} after ${r.attempts} attempt(s), ${r.calls} call(s)`);
+    return 0;
+  }
   if (args[0] === "gallery") {
     for (const d of listBundles(ROOT, cfg)) refreshBundle(ROOT, cfg, d);
     const items = buildGallery(ROOT, cfg);

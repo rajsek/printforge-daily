@@ -1,3 +1,4 @@
+import { buildPreviewPages } from "./previews-page.ts";
 /** Builds a host-neutral static gallery into cfg.paths.site. Previews and publish guides only; STL files stay in the repo. */
 import { zip } from "./zip.ts";
 import { buildDashboard } from "./dashboard.ts";
@@ -108,7 +109,8 @@ ${note ? field("Note", note, false) : ""}
   copyVendor(site);
   writeFileSync(join(site, "gallery.json"), JSON.stringify(items, null, 2));
   writeFileSync(join(site, "robots.txt"), "User-agent: *\nDisallow: /\n");
-  writeFileSync(join(site, "index.html"), shell("printforge gallery", `<div class="bar"><input id="q" type="search" placeholder="Search title, tags, description" autocomplete="off"><select id="f-template"><option value="">All templates</option></select><select id="f-licence"><option value="">All licences</option></select><select id="f-status"><option value="">Any status</option><option>staged</option><option>printed</option><option>uploaded</option></select></div><p class="meta" id="count"></p><div class="grid" id="grid"></div>`));
+  writeFileSync(join(site, "index.html"), shell("printforge gallery", `<p class="meta"><a href="previews/">AI-written previews</a> (held for review, not approved)</p><div class="bar"><input id="q" type="search" placeholder="Search title, tags, description" autocomplete="off"><select id="f-template"><option value="">All templates</option></select><select id="f-licence"><option value="">All licences</option></select><select id="f-status"><option value="">Any status</option><option>staged</option><option>printed</option><option>uploaded</option></select></div><p class="meta" id="count"></p><div class="grid" id="grid"></div>`));
   buildDashboard(root, cfg, site);
+  buildPreviewPages(root, cfg, site);
   return items;
 }
