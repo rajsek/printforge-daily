@@ -1,8 +1,8 @@
 /** GitHub access for the dashboard functions. The token comes from the environment, is sent only to api.github.com and never appears in a response or log. */
 import type { Config } from "../src/types";
 import cfgJson from "../config/config.json" with { type: "json" };
-import type { RunStat } from "./_lib/caps";
-import type { UsageEntry } from "./_lib/usage";
+import type { RunStat } from "./_lib/caps.js";
+import type { UsageEntry } from "./_lib/usage.js";
 
 export const cfg = cfgJson as unknown as Config;
 export const configured = () => !!process.env.GITHUB_DISPATCH_TOKEN;

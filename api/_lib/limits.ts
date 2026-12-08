@@ -1,6 +1,6 @@
 /** Limits tracker: what is measured, what is estimated, and whether a manual "generate" fits in the free zone without eating the scheduled runs' reserve. */
 import type { Config } from "../../src/types";
-import { dayIn, type UsageEntry } from "./usage";
+import { dayIn, type UsageEntry } from "./usage.js";
 
 export type Tag = "measured" | "estimated" | "unknown";
 export type Light = "green" | "amber" | "red";
