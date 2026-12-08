@@ -6,6 +6,7 @@ import { loadPrinted, printedPath } from "./printed.ts";
 import { loadTemplates, type Template } from "./templates.ts";
 import type { Config } from "./types.ts";
 import type { JsonCall } from "./llm.ts";
+import { stateDir } from "../api/_lib/usage.ts";
 
 export type IdeaStatus = "proposed" | "evaluated" | "approved" | "generated" | "rejected";
 export interface Evaluation {
@@ -21,7 +22,7 @@ export interface Evaluation {
 export interface Idea { id: string; created: string; source: "ai" | "owner"; status: IdeaStatus; title: string; what: string; why: string; template: string | null; evaluation?: Evaluation; approved_at?: string; result?: string }
 export type JsonFn = <T>(c: JsonCall) => Promise<T>;
 
-export const ideasDir = (root: string) => join(root, "state/ideas");
+export const ideasDir = (root: string) => join(stateDir(root), "ideas");
 const file = (root: string, id: string) => join(ideasDir(root), `${id}.json`);
 export function listIdeas(root: string): Idea[] {
   const d = ideasDir(root);

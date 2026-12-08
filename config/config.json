@@ -148,5 +148,21 @@
       "generate_calls_per_idea": 5,
       "deploys_per_day": 10
     }
+  },
+  "buttons": {
+    "workflow": "idea.yml",
+    "ref": "main",
+    "state_branch": "state",
+    "max_dispatches_per_day": 6,
+    "cooldown_seconds": 60,
+    "manual_calls_per_day": 12,
+    "allowed_actions": [
+      "propose",
+      "evaluate",
+      "approve",
+      "reject"
+    ],
+    "max_ideas_listed": 40,
+    "repo": "rajsek/printforge-daily"
   }
 }

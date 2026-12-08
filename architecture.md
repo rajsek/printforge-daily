@@ -63,3 +63,17 @@ Components added and why (trade-offs first, per the standing rule):
 - **Idea flow** (`src/ideas.ts`): propose (text only) -> owner edits -> evaluate (duplicates and licence checks are plain code, usefulness and printability are marked AI opinion) -> approve -> generate. An edit voids the evaluation; a "stop" verdict cannot be approved; nothing generates before approve. Manual calls use the flash-lite models so the 20/day primary quota stays for scheduled runs.
 - **Buttons on the static page** call `/api/idea`. That service (Vercel function triggering a GitHub Actions workflow_dispatch) is NOT built yet: it needs the new GitHub token. Until then the page is read-only and says so; the same flow runs through `cli.ts idea ...`.
 - **Supports**: design rules say no supports and a stated orientation; the mesh overhang check is now an error for templates that declare `supports: false`; model page and publish guide have a "Supports and orientation" section. It is a face-angle estimate, not a slicer result.
+
+## Dashboard buttons (propose, evaluate, approve, generate)
+Approved by the owner on 2026-12-08. Flow: dashboard button -> `POST /api/idea` (Vercel function, thin) -> `workflow_dispatch` of `idea.yml` -> Actions does the Gemini calls, checks and generation -> results saved on the `state` branch (ideas, manual usage, last-run.json). `GET /api/state` reads that branch and returns HTML fragments; the page polls every 10 s while a run is open.
+
+Why this shape:
+- The function only dispatches. Vercel Hobby functions time out in seconds, Gemini plus OpenSCAD do not fit. Actions already has OpenSCAD and the Gemini key, so the Gemini key stays in one place (Actions secrets) and is never on Vercel.
+- State on a `state` branch, not main: a click must not redeploy the site (Vercel deploy cap) or touch code. Only an approved generate commits a staged bundle to main, the same as the daily run.
+- No database: one more component, secret and limit to track.
+
+Safety:
+- Auth: the whole deployment sits behind Vercel Deployment Protection (logged-out requests get 302). The function also requires same-origin `Origin`, `Sec-Fetch-Site`, a custom header, JSON, a 4 KB body, a fixed action list (`propose`, `evaluate`, `approve`, `reject`) and a strict idea id pattern. There is no generate action: generation only happens inside `approve`, after an evaluated, non-stop idea.
+- Secret: `GITHUB_DISPATCH_TOKEN` is a Vercel env var, type Sensitive, Production only. DECISION BY THE OWNER (2026-12-08): it reuses the existing printforge-daily token instead of a narrower second one. That token can push code and open PRs in this one repo, so a leak of it is worse than a dispatch-only token. Mitigations: repo-only scope, the function code only ever calls the contents-read, runs-read and one dispatch endpoint (tests assert every call goes to this repo and only one POST, the dispatch), the token never appears in responses. To narrow it later, swap the env var for a token with Actions write plus Contents read; no code change.
+- Caps, checked twice (function for a fast reject, workflow before it spends anything): one run at a time (409), 60 s cooldown, 6 runs per UTC day, manual Gemini calls only on the flash-lite models with 12 per Pacific day, refuse when the dashboard light is RED. The 20 per day primary model stays for scheduled runs.
+- Workflow inputs are passed through `env:` only and validated by pattern in code, never interpolated into shell.

@@ -4,5 +4,5 @@
     "strict": true, "noEmit": true, "allowImportingTsExtensions": true, "esModuleInterop": true, "skipLibCheck": true,
     "resolveJsonModule": true, "types": ["node"]
   },
-  "include": ["src", "tests"]
+  "include": ["src", "tests", "api"]
 }
