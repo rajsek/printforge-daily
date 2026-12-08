@@ -3,13 +3,13 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { esc, shell } from "./gallery.ts";
 import { listIdeas } from "./ideas.ts";
-import { limitsView } from "./limits.ts";
+import { limitsView } from "../api/_lib/limits.ts";
 import { loadPrinted, printedPath, rowMarkdown, rowTsv, tableMarkdown, tableTsv, type Printed } from "./printed.ts";
 import type { Config } from "./types.ts";
-import { allUsage } from "./usage.ts";
+import { allUsage } from "../api/_lib/usage.ts";
 
-export { ideasHtml, limitsHtml } from "./dashboard-html.ts";
-import { ideasHtml, limitsHtml } from "./dashboard-html.ts";
+export { ideasHtml, limitsHtml } from "../api/_lib/dashboard-html.ts";
+import { ideasHtml, limitsHtml } from "../api/_lib/dashboard-html.ts";
 
 export function printedHtml(all: Printed[]): string {
   const rows = all.map((p) => `<tr><td>${esc(p.printed_on)}</td><td>${esc(p.title)}</td><td>${esc(p.template)}</td><td>${esc(p.material)}</td><td>${esc(p.result)}</td><td>${esc(p.notes)}</td><td><button class="copy" type="button" data-copy="${esc(rowTsv(p))}">Copy row</button> <button class="copy" type="button" data-copy="${esc(rowMarkdown(p))}">Row (md)</button></td></tr>`).join("");

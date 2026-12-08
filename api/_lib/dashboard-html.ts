@@ -1,5 +1,5 @@
 /** Pure HTML for the limits panel and the idea cards. No file access, so the Vercel function can use it too. */
-import type { Idea } from "./ideas";
+import type { Idea } from "../../src/ideas";
 import type { LimitsView } from "./limits";
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");

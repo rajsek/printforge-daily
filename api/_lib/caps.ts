@@ -1,6 +1,6 @@
 /** Caps for button runs. Used twice: by the Vercel function before it dispatches (fast reject) and by the workflow before it spends anything (authoritative). */
 import { limitsView } from "./limits";
-import type { Config } from "./types";
+import type { Config } from "../../src/types";
 import { dayIn, type UsageEntry } from "./usage";
 
 export interface RunStat { status: string; created_at: string }

@@ -6,7 +6,7 @@ import { loadPrinted, printedPath } from "./printed.ts";
 import { loadTemplates, type Template } from "./templates.ts";
 import type { Config } from "./types.ts";
 import type { JsonCall } from "./llm.ts";
-import { stateDir } from "./usage.ts";
+import { stateDir } from "../api/_lib/usage.ts";
 
 export type IdeaStatus = "proposed" | "evaluated" | "approved" | "generated" | "rejected";
 export interface Evaluation {

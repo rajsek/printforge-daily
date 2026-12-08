@@ -1,5 +1,5 @@
 /** Limits tracker: what is measured, what is estimated, and whether a manual "generate" fits in the free zone without eating the scheduled runs' reserve. */
-import type { Config } from "./types";
+import type { Config } from "../../src/types";
 import { dayIn, type UsageEntry } from "./usage";
 
 export type Tag = "measured" | "estimated" | "unknown";

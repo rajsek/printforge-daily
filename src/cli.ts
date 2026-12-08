@@ -1,6 +1,6 @@
 import { loadConfig, ROOT } from "./config.ts";
 import { Budget, geminiProposer } from "./llm.ts";
-import { allUsage, logUsage, manualUsagePath, stateDir, usagePath } from "./usage.ts";
+import { allUsage, logUsage, manualUsagePath, stateDir, usagePath } from "../api/_lib/usage.ts";
 import { buildGallery } from "./gallery.ts";
 import { listBundles, refreshBundle } from "./refresh.ts";
 import { RunFailed, RunSkipped, run } from "./pipeline.ts";
@@ -61,7 +61,7 @@ async function main(): Promise<number> {
   }
   if (args[0] === "caps" || args[0] === "idea-run") {
     // Entry point for the idea workflow. Inputs come from environment variables, never from a shell string.
-    const caps = await import("./caps.ts"), ideas = await import("./ideas.ts"), { geminiJson } = await import("./llm.ts"), fs = await import("node:fs"), path = await import("node:path");
+    const caps = await import("../api/_lib/caps.ts"), ideas = await import("./ideas.ts"), { geminiJson } = await import("./llm.ts"), fs = await import("node:fs"), path = await import("node:path");
     const p = caps.parseInput(cfg, { action: process.env.IDEA_ACTION, id: process.env.IDEA_ID, title: process.env.IDEA_TITLE, what: process.env.IDEA_WHAT, why: process.env.IDEA_WHY, text: process.env.IDEA_TEXT });
     const note = (ok: boolean, message: string) => { fs.mkdirSync(stateDir(ROOT), { recursive: true }); fs.writeFileSync(path.join(stateDir(ROOT), "last-run.json"), JSON.stringify({ at: new Date().toISOString(), action: process.env.IDEA_ACTION ?? "", ok, message }, null, 2) + "\n"); };
     if (!p.input) { note(false, p.error ?? "bad input"); console.log(`::error::${p.error}`); return 1; }
@@ -91,7 +91,7 @@ async function main(): Promise<number> {
   }
   if (args[0] === "idea") {
     const ideas = await import("./ideas.ts"), { geminiJson } = await import("./llm.ts");
-    const { manualCallsLeft } = await import("./caps.ts");
+    const { manualCallsLeft } = await import("../api/_lib/caps.ts");
     const budget = new Budget(manualCallsLeft(cfg, allUsage(ROOT), new Date()), (e) => logUsage(manualUsagePath(ROOT), { ts: new Date().toISOString(), kind: "gemini", ...e }));
     const llm: import("./ideas.ts").JsonFn = (c) => geminiJson(cfg, budget, c);
     const id = opt("id") ?? "", cmd = args[1];

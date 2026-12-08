@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { checkRunCaps, checkUsageCaps, manualCallsLeft, parseInput } from "../src/caps.ts";
+import { checkRunCaps, checkUsageCaps, manualCallsLeft, parseInput } from "../api/_lib/caps.ts";
 import { loadConfig } from "../src/config.ts";
 import { POST as ideaPost, originProblem } from "../api/idea.ts";
 import { GET as stateGet } from "../api/state.ts";
