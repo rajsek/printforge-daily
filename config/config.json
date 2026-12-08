@@ -137,13 +137,9 @@
       "source": "owner stated, Vercel Hobby"
     },
     "reserve": {
-      "scheduled_weekdays": [
-        1,
-        3,
-        5
-      ],
+      "scheduled_weekdays": [0, 1, 2, 3, 4, 5, 6],
       "scheduled_calls_on_primary_model": 8,
-      "scheduled_runs_per_month": 13,
+      "scheduled_runs_per_month": 31,
       "ci_runs_per_month": 20,
       "generate_calls_per_idea": 5,
       "deploys_per_day": 10

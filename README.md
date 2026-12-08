@@ -1,5 +1,5 @@
 # printforge-daily
-Stages one original, parametric, print-checked 3D model bundle three times a week (Mon/Wed/Fri). A human prints it, photographs it and uploads it by hand.
+Stages one original, parametric, print-checked 3D model bundle every day (08:30 IST). A human prints it, photographs it and uploads it by hand.
 
 ```
 npm ci
