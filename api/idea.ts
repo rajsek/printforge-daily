@@ -1,6 +1,6 @@
 /** POST /api/idea: validates, checks caps, then starts the idea workflow. It never calls Gemini and never builds a model. */
-import { checkRunCaps, checkUsageCaps, needsAi, parseInput } from "../src/caps.ts";
-import { cfg, configured, dispatch, listRuns, loadUsage } from "./_gh.ts";
+import { checkRunCaps, checkUsageCaps, needsAi, parseInput } from "../src/caps";
+import { cfg, configured, dispatch, listRuns, loadUsage } from "./_gh";
 
 const reply = (status: number, body: Record<string, unknown>) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
 

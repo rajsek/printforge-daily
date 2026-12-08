@@ -1,7 +1,7 @@
 /** GET /api/state: the ideas, limits and last run, rendered as HTML fragments for the dashboard. Read only. */
-import { ideasHtml, limitsHtml } from "../src/dashboard-html.ts";
-import { limitsView } from "../src/limits.ts";
-import { cfg, configured, listRuns, loadIdeas, loadLastRun, loadUsage } from "./_gh.ts";
+import { ideasHtml, limitsHtml } from "../src/dashboard-html";
+import { limitsView } from "../src/limits";
+import { cfg, configured, listRuns, loadIdeas, loadLastRun, loadUsage } from "./_gh";
 
 const reply = (status: number, body: Record<string, unknown>) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json", "Cache-Control": "private, s-maxage=5" } });
 
