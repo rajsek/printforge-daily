@@ -1,0 +1,10 @@
+{
+  "id": "idea-20261208023652",
+  "created": "2026-12-08T02:36:52.241Z",
+  "source": "ai",
+  "status": "proposed",
+  "title": "Hex Bit Block Holder, Compact",
+  "what": "A compact rectangular block featuring a single row of precisely sized holes designed to hold standard 1/4 inch hex bits upright. It prints flat on the build plate without requiring any support material.",
+  "why": "It keeps your frequently used screwdriver bits organized and easily accessible on your workbench.",
+  "template": "bit_holder"
+}
