@@ -2,9 +2,35 @@
   "id": "idea-20261208022627",
   "created": "2026-12-08T02:26:27.151Z",
   "source": "owner",
-  "status": "proposed",
-  "title": "Under-Desk Headphone Hook",
-  "what": "A sturdy hook that mounts under a desk to hold a pair of headphones. It features a curved cradle to protect the headband and mounts flat against the underside surface.",
-  "why": "It keeps your headphones off the desk surface and easily accessible while saving valuable workspace.",
-  "template": null
+  "status": "evaluated",
+  "title": "Print-in-Place Articulated Animals & Fidgets",
+  "what": "The Concept: Articulated toys (like dragons, flexi dinosaurs, or sea creatures) print as a single piece with integrated hinges and require no post-assembly.  Parametric/Customizer Ideas: Make a customizable keychain generator where users can pick a base animal silhouette, enter custom debossed text (e.g., a name), and adjust the key ring loop position.  Why It Works:",
+  "why": "Highly satisfying tactile movement makes these viral downloads for kids, desk fidgeting, and quick gifts.",
+  "template": null,
+  "evaluation": {
+    "usefulness": {
+      "score": 4,
+      "note": "Extremely popular for gifts, kids, and desk fidgets, though largely novelty."
+    },
+    "printability": {
+      "score": 3,
+      "supports": "none",
+      "note": "Requires excellent first layer adhesion, tight tolerances, and fine tuning to avoid fused hinges."
+    },
+    "template_fit": {
+      "template": null,
+      "note": "No existing template fits. Generating needs a new template, which is not automatic."
+    },
+    "licence_risk": {
+      "level": "low",
+      "note": "No brand or copy words found (keyword check only: this does not prove the shape is original)."
+    },
+    "duplicates": {
+      "level": "none",
+      "matches": []
+    },
+    "verdict": "revise",
+    "summary": "Reason: no matching template. Classic print-in-place articulated models are high-demand and fun, but demand well-tuned printer tolerances.",
+    "ai_used": true
+  }
 }
