@@ -27,5 +27,6 @@ export function tempRoot(): string {
   cpSync(join(ROOT, "data"), join(dir, "data"), { recursive: true });
   cpSync(join(ROOT, "state"), join(dir, "state"), { recursive: true });
   writeFileSync(join(dir, "state/history.jsonl"), "");
+  writeFileSync(join(dir, "state/usage.jsonl"), "");
   return dir;
 }

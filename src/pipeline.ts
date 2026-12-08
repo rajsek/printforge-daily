@@ -23,7 +23,13 @@ export async function run(o: RunOptions): Promise<string> {
   const { cfg, root, today } = o, log = o.log ?? console.log;
   const templates = loadTemplates(join(root, cfg.paths.templates));
   const histPath = join(root, cfg.paths.history), entries = history.load(histPath);
-  const name = o.templateName ?? history.leastUsedTemplate(entries, [...templates.keys()]);
+  let name = o.templateName;
+  if (!name) {
+    // Strict variety: never the same kind of object twice in unique_kind_days. If every kind was used, skip the run (nothing staged) rather than repeat.
+    const fresh = history.freshTemplates(entries, [...templates.keys()], today, cfg.dedup.unique_kind_days);
+    if (!fresh.length) throw new RunSkipped(`every kind of object was already staged in the last ${cfg.dedup.unique_kind_days} days (${[...templates.keys()].join(", ")}); nothing staged to avoid a repeat. Add a new template or free-form generate for more variety.`);
+    name = history.leastUsedTemplate(entries, fresh, today);
+  }
   const t = templates.get(name);
   if (!t) throw new RunFailed(`unknown template '${name}'`);
   const theme = o.idea ? `Build this owner-approved idea (stay within the template): ${o.idea}` : calendar.upcomingTheme(cfg, today, root);
