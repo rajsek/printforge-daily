@@ -10,12 +10,12 @@
   "evaluation": {
     "usefulness": {
       "score": 4,
-      "note": "Extremely popular for gifts, kids, and desk fidgets, though largely novelty."
+      "note": "Extremely popular for gifts, kids, and desk toys, especially with custom text."
     },
     "printability": {
       "score": 3,
       "supports": "none",
-      "note": "Requires excellent first layer adhesion, tight tolerances, and fine tuning to avoid fused hinges."
+      "note": "Requires precise first-layer adhesion and well-tuned retraction to prevent fused joints."
     },
     "template_fit": {
       "template": null,
@@ -30,7 +30,7 @@
       "matches": []
     },
     "verdict": "revise",
-    "summary": "Reason: no matching template. Classic print-in-place articulated models are high-demand and fun, but demand well-tuned printer tolerances.",
+    "summary": "Reason: no matching template. A viral and engaging print-in-place concept that prints entirely flat on the bed without supports, though tight tolerances demand a well-calibrated FDM printer.",
     "ai_used": true
   }
 }
