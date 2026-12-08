@@ -2,9 +2,35 @@
   "id": "idea-20261208025954",
   "created": "2026-12-08T02:59:54.457Z",
   "source": "owner",
-  "status": "proposed",
+  "status": "evaluated",
   "title": "Articulated Flexi Toy",
   "what": "A playful, multi-segment creature printed entirely in a single piece with integrated hinges. It requires zero assembly and moves fluidly right off the print bed.",
   "why": "It is a fun, quick print that showcases the reliable tolerances of the printer while serving as an entertaining desk toy or gift.",
-  "template": null
+  "template": null,
+  "evaluation": {
+    "usefulness": {
+      "score": 3,
+      "note": "Fun novelty or desk toy, but lacks practical utility."
+    },
+    "printability": {
+      "score": 4,
+      "supports": "none",
+      "note": "Prints in place easily, but requires well-tuned first layer and retraction to prevent fused joints."
+    },
+    "template_fit": {
+      "template": null,
+      "note": "No existing template fits. Generating needs a new template, which is not automatic."
+    },
+    "licence_risk": {
+      "level": "low",
+      "note": "No brand or copy words found (keyword check only: this does not prove the shape is original)."
+    },
+    "duplicates": {
+      "level": "none",
+      "matches": []
+    },
+    "verdict": "revise",
+    "summary": "Reason: no matching template. Popular print-in-place flexi toy that offers great entertainment value and tests printer tolerances without needing supports.",
+    "ai_used": true
+  }
 }
