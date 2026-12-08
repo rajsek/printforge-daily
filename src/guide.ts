@@ -13,7 +13,7 @@ export const CHECKLIST = [
 
 export interface GuideMeta {
   title: string; description: string; tags: string[]; template: string; date: string; ai_assisted: boolean;
-  customizable?: boolean; presets?: string[]; scad_file?: string;
+  supports_advice?: string[]; customizable?: boolean; presets?: string[]; scad_file?: string;
   parts: { file: string; colour_hint: string }[];
   print: { layer_height: number; infill_percent: number; walls: number; supports: boolean; notes: string };
 }
@@ -36,8 +36,8 @@ export function publishGuide(cfg: Config, m: GuideMeta, lic: Resolved): string {
     "## Licence to tick", `- Pick: ${lic.option.name}`, `- Meaning: ${lic.option.summary}`, `- ${fb}`,
     "- Check the dropdown on the live form; the choices were not verified from the upload screen.", "",
     "## AI disclosure", AI_DISCLOSURE, m.ai_assisted ? "Tick the AI-assisted / AIGC option on the form." : "", "",
-    "## Supports and orientation", m.print.supports ? "- Supports: ON, see the print notes for where." : "- Supports: OFF. The design needs no support material.", `- Orientation: ${m.print.notes.split(/(?<=\.)\s/)[0]}`, "- Overhangs are limited to 45 degrees and checked on the mesh (an estimate, not a slicer result). Bambu Studio: Support off; add a brim only if the part is tall and thin.", "",
-    "## Print settings to quote", `- Layer height ${m.print.layer_height} mm, infill ${m.print.infill_percent}%, ${m.print.walls} walls, supports ${m.print.supports ? "yes" : "no"}`,
+    "## Supports and orientation (estimates)", ...(m.supports_advice ?? [m.print.supports ? "Supports: ON, see the print notes." : "Supports: see the Bambu Studio preview."]).map((l) => `- ${l}`), `- Template print notes: ${m.print.notes.split(/(?<=\.)\s/)[0]}`, "",
+    "## Print settings to quote", `- Layer height ${m.print.layer_height} mm, infill ${m.print.infill_percent}%, ${m.print.walls} walls, see the supports section`,
     `- ${m.print.notes}`, ...m.parts.map((p) => `- Part ${p.file}${p.colour_hint ? ` (${p.colour_hint})` : ""}`), "",
     ...(m.customizable ? [
       "## Customizable listing (MakerWorld Parametric Model Maker)",

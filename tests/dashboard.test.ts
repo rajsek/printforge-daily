@@ -8,6 +8,7 @@ import { approveIdea, duplicateCheck, editIdea, evaluateIdea, getIdea, licenceCh
 import { limitsView } from "../src/limits.ts";
 import { addPrinted, loadPrinted, promptLines, rowMarkdown, rowTsv, tableMarkdown, tableTsv } from "../src/printed.ts";
 import { logUsage, loadUsage } from "../src/usage.ts";
+import { summarize, supportAdvice } from "../src/supports.ts";
 import { validatePart, type Report } from "../src/validate.ts";
 import { box, tempRoot } from "./helpers.ts";
 
@@ -138,10 +139,33 @@ describe("support settings", () => {
   it("steep unsupported area is an ERROR for a no-supports design and a warning otherwise", () => {
     expect(run(true).errors.join(" ")).toMatch(/meant to print without supports/);
     expect(run(false).errors.join(" ")).not.toMatch(/supports/);
-    expect(run(false).warnings.join(" ")).toMatch(/supports may be needed/);
+    expect(run(false).warnings.join(" ")).toMatch(/supports needed/);
   });
-  it("the prompt rules ask for no supports and a stated orientation", () => {
-    expect(readFileSync("config/design-rules.md", "utf8")).toMatch(/NO supports/);
+  it("the design rules allow supports and keep no-supports as a template preference", () => {
+    const r = readFileSync("config/design-rules.md", "utf8");
+    expect(r).toMatch(/Supports are allowed/);
+    expect(r).not.toMatch(/goal is NO supports/);
+  });
+  it("reports a support level, a best orientation and Bambu Studio settings, all marked as estimates", () => {
+    const rep = run(false), s = summarize(rep.stats)!;
+    expect(s.level).toBe("needed");
+    expect(s.estimate).toBe(true);
+    expect(s.best.overhang_area_mm2).toBeLessThanOrEqual(s.overhang_area_mm2);
+    const text = supportAdvice(s, cfg, false).join("\n");
+    expect(text).toMatch(/Support > Enable support/);
+    expect(text).toMatch(/Threshold angle/);
+    expect(text).toMatch(/not a slicer result/);
+  });
+  it("a plain box needs no supports", () => {
+    const rep: Report = { errors: [], warnings: [], stats: {} };
+    validatePart("body", box(20, 20, 10), true, cfg, rep, true);
+    const s = summarize(rep.stats)!;
+    expect(s.level).toBe("none");
+    expect(rep.errors.join(" ")).not.toMatch(/supports/);
+    expect(supportAdvice(s, cfg, true)[0]).toMatch(/OFF/);
+  });
+  it("a model with supports is not rejected by the idea verdict logic", () => {
+    expect(readFileSync("src/ideas.ts", "utf8")).not.toMatch(/needs supports/);
   });
 });
 

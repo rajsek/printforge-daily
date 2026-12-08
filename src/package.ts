@@ -1,3 +1,4 @@
+import { summarize, supportAdvice } from "./supports.ts";
 /** Writes the staged bundle. Nothing is uploaded anywhere. */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -28,17 +29,19 @@ export function writeBundle(i: BundleInput): string {
   writeFileSync(join(out, "preview.png"), i.preview);
   const pr = i.template.schema.print;
   const lic = resolveLicence(i.cfg, i.template.name);
+  const supStat = summarize(i.report.stats);
+  const supAdvice = supportAdvice(supStat, i.cfg, !pr.supports);
   const meta = {
     title: i.listing.title, description: i.listing.description, tags: i.listing.tags, template: i.template.name, params: i.params,
     date: i.today, customizable: i.template.schema.customizable, presets: (i.template.schema.presets ?? []).map((p) => p.name), licence: lic.id, licence_name: lic.option.name, ai_assisted: i.cfg.content.disclose_ai,
     parts: i.template.schema.parts.filter((p) => p.name in i.stls).map((p) => ({ file: `${slug}-${p.name}.stl`, colour_hint: p.colour_hint ?? "" })),
-    print: pr, validation: { stats: i.report.stats, warnings: i.report.warnings }, upload_checklist: CHECKLIST,
+    print: pr, supports: supStat, supports_advice: supAdvice, validation: { stats: i.report.stats, warnings: i.report.warnings }, upload_checklist: CHECKLIST,
   };
   writeFileSync(join(out, "metadata.json"), JSON.stringify(meta, null, 2));
   const readme = [
     `# ${i.listing.title}`, "", i.listing.description, "",
     "## Print settings (suggested, not yet print-tested)",
-    `- Layer height: ${pr.layer_height} mm`, `- Infill: ${pr.infill_percent}%`, `- Walls: ${pr.walls}`, `- Supports: ${pr.supports ? "yes" : "no"}`, `- Notes: ${pr.notes}`, "",
+    `- Layer height: ${pr.layer_height} mm`, `- Infill: ${pr.infill_percent}%`, `- Walls: ${pr.walls}`, `- Supports (estimate): ${supStat?.level ?? "unknown"}`, `- Notes: ${pr.notes}`, "",
     "## Files", ...files.map((f) => `- ${f}`), "", "## Parameters", Object.entries(i.params).map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", "), "",
     "## Checks run by the pipeline", ...Object.entries(i.report.stats).map(([k, v]) => `- ${k}: ${JSON.stringify(v)}`), ...i.report.warnings.map((w) => `- warning: ${w}`), "",
     `Licence: ${lic.option.name}. ${lic.option.summary} Original parametric template, parameters chosen with AI assistance.`, "",

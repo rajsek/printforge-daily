@@ -36,7 +36,7 @@ const newId = (now: Date) => `idea-${now.toISOString().slice(0, 19).replace(/[-:
 
 const IDEA_SYSTEM = "You suggest one useful, plain, 3D-printable household or workshop item for a hobbyist with a Bambu P1S (0.4 mm nozzle). " +
   'Reply with JSON only: {"title": str, "what": str, "why": str, "template": str|null}. what = 1 to 2 plain sentences describing the object; why = 1 sentence on why it is useful. ' +
-  "template = the name of the best fitting parametric template from the list, or null if none fits. No brand, team, character or product-line names. Must print without supports.";
+  "template = the name of the best fitting parametric template from the list, or null if none fits. No brand, team, character or product-line names. Supports are allowed, but prefer designs that print without them (soft preference).";
 
 const describeTemplates = (ts: Map<string, Template>) => [...ts.values()].map((t) => `- ${t.name}: ${t.schema.summary}`).join("\n");
 
@@ -82,7 +82,7 @@ export function licenceCheck(cfg: Config, idea: Pick<Idea, "title" | "what" | "w
 
 const EVAL_SYSTEM = "You judge a proposed 3D-printable item for a hobbyist. Reply with JSON only: " +
   '{"usefulness_score": 1-5, "usefulness_note": str, "printability_score": 1-5, "supports": "none"|"minimal"|"yes", "printability_note": str, "summary": str}. ' +
-  "Be critical and short. Printability: FDM, 0.4 mm nozzle, walls at least 2 mm, overhangs under 45 degrees, bridges under 5 mm, flat face on the bed.";
+  "Be critical and short. Printability: FDM, 0.4 mm nozzle, walls at least 2 mm, overhangs under 45 degrees, bridges under 5 mm, flat face on the bed. Supports are allowed: report the level honestly, but a design that avoids them scores higher.";
 
 /** Step 2: evaluation. Duplicate and licence checks are plain code; usefulness and printability come from the model and are marked as AI opinion. */
 export async function evaluateIdea(cfg: Config, root: string, id: string, llm: JsonFn): Promise<Idea> {
@@ -102,7 +102,7 @@ export async function evaluateIdea(cfg: Config, root: string, id: string, llm: J
   else if (!fit.template) { verdict = "revise"; why.push("no matching template"); }
   else if (duplicates.level === "similar") { verdict = "revise"; why.push("similar to an existing model"); }
   else if (!ai) { verdict = "revise"; why.push("no AI judgement"); }
-  else if (usefulness.score <= 2 || printability.score <= 2 || printability.supports === "yes") { verdict = "revise"; why.push(printability.supports === "yes" ? "needs supports" : "weak score"); }
+  else if (usefulness.score <= 2 || printability.score <= 2) { verdict = "revise"; why.push("weak score"); }
   const summary = verdict === "go" ? (ai?.summary ?? "Looks fine.") : `Reason: ${why.join(", ")}. ${ai?.summary ?? ""}`.trim();
   return save(root, { ...i, status: "evaluated", evaluation: { usefulness, printability, template_fit: fit, licence_risk, duplicates, verdict, summary, ai_used: !!ai } });
 }

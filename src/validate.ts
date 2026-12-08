@@ -2,6 +2,7 @@
 import type { Config } from "./types.ts";
 import { bounds, castRay, faceNormalArea, nTris, sampleSurface, topology, triVerts, volume, type Mesh } from "./mesh.ts";
 import type { Template } from "./templates.ts";
+import { supportsAnalysis } from "./supports.ts";
 
 export interface Report { errors: string[]; warnings: string[]; stats: Record<string, unknown> }
 const r = (x: number, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
@@ -34,18 +35,12 @@ export function validatePart(name: string, m: Mesh, checkWall: boolean, cfg: Con
   stat.thin_wall_fraction = r(w.fraction, 4); stat.smallest_wall_mm = r(w.smallest);
   if (w.fraction > v.wall_fail_fraction)
     rep.errors.push(`${name}: ${(w.fraction * 100).toFixed(2)}% of surface samples have wall under ${v.min_wall_mm} mm (smallest ${w.smallest.toFixed(2)} mm)`);
-  // Overhang estimate: downward-facing area that does not touch the bed.
-  const limit = -Math.cos((v.overhang_angle_deg * Math.PI) / 180);
-  let over = 0, total = 0;
-  for (let i = 0; i < nTris(m); i++) {
-    const { n, area } = faceNormalArea(m, i), zc = (triVerts(m, i).reduce((s, p) => s + p[2], 0)) / 3;
-    total += area; if (n[2] < limit && zc > b.min[2] + 0.2) over += area;
-  }
-  stat.overhang_fraction = r(over / total, 4);
-  if (over / total > v.overhang_support_fraction) {
-    // A template that promises "no supports" must keep its promise: steep unsupported area is an error, otherwise only a warning.
-    const msg = `${name}: about ${((over / total) * 100).toFixed(1)}% of the surface is steep overhang (over ${v.overhang_angle_deg} degrees), ${noSupports ? "but this design is meant to print without supports" : "supports may be needed"} (face-angle estimate, not a slicer result)`;
-    (noSupports ? rep.errors : rep.warnings).push(msg);
+  // Support analysis (estimate). Supports are allowed: a model needing them is not a failure. Only a template that promises "no supports" fails on large overhang.
+  const sup = supportsAnalysis(m, cfg);
+  stat.overhang_fraction = sup.overhang_fraction; stat.supports = sup;
+  if (sup.overhang_fraction > v.overhang_support_fraction) {
+    const msg = `${name}: supports ${sup.level} (about ${(sup.overhang_fraction * 100).toFixed(1)}% of the surface is overhang over ${v.overhang_angle_deg} degrees, estimate, not a slicer result)`;
+    if (noSupports) rep.errors.push(`${msg}, but this template is meant to print without supports`); else rep.warnings.push(msg);
   }
 }
 
