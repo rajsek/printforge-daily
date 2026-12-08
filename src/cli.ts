@@ -1,6 +1,6 @@
 import { loadConfig, ROOT } from "./config.ts";
 import { Budget, geminiProposer } from "./llm.ts";
-import { logUsage, usagePath } from "./usage.ts";
+import { allUsage, logUsage, manualUsagePath, stateDir, usagePath } from "../api/_lib/usage.ts";
 import { buildGallery } from "./gallery.ts";
 import { listBundles, refreshBundle } from "./refresh.ts";
 import { RunFailed, RunSkipped, run } from "./pipeline.ts";
@@ -59,9 +59,40 @@ async function main(): Promise<number> {
     } else console.log(tableMarkdown(loadPrinted(printedPath(ROOT))));
     return 0;
   }
+  if (args[0] === "caps" || args[0] === "idea-run") {
+    // Entry point for the idea workflow. Inputs come from environment variables, never from a shell string.
+    const caps = await import("../api/_lib/caps.ts"), ideas = await import("./ideas.ts"), { geminiJson } = await import("./llm.ts"), fs = await import("node:fs"), path = await import("node:path");
+    const p = caps.parseInput(cfg, { action: process.env.IDEA_ACTION, id: process.env.IDEA_ID, title: process.env.IDEA_TITLE, what: process.env.IDEA_WHAT, why: process.env.IDEA_WHY, text: process.env.IDEA_TEXT });
+    const note = (ok: boolean, message: string) => { fs.mkdirSync(stateDir(ROOT), { recursive: true }); fs.writeFileSync(path.join(stateDir(ROOT), "last-run.json"), JSON.stringify({ at: new Date().toISOString(), action: process.env.IDEA_ACTION ?? "", ok, message }, null, 2) + "\n"); };
+    if (!p.input) { note(false, p.error ?? "bad input"); console.log(`::error::${p.error}`); return 1; }
+    const now = new Date(), cr = caps.checkUsageCaps(cfg, allUsage(ROOT), now, caps.needsAi(p.input.action) || p.input.action === "approve");
+    if (!cr.ok) { note(false, `Refused, nothing spent: ${cr.reason}`); console.log(`::warning::${cr.reason}`); return args[0] === "caps" ? 1 : 0; }
+    if (args[0] === "caps") return 0;
+    const i = p.input, budget = new Budget(caps.manualCallsLeft(cfg, allUsage(ROOT), now), (e) => logUsage(manualUsagePath(ROOT), { ts: new Date().toISOString(), kind: "gemini", ...e }));
+    const llm: import("./ideas.ts").JsonFn = (c) => geminiJson(cfg, budget, c);
+    logUsage(manualUsagePath(ROOT), { ts: now.toISOString(), kind: "actions", workflow: "idea", minutes_est: cfg.limits.actions.est_minutes_generate_run });
+    try {
+      if (i.action === "propose") { const r = await ideas.proposeIdea(cfg, ROOT, llm, { ownerText: i.text || undefined }); note(true, `Proposed: ${r.title}`); }
+      else if (i.action === "evaluate") {
+        if (i.title || i.what || i.why) ideas.editIdea(ROOT, i.id, { ...(i.title ? { title: i.title } : {}), ...(i.what ? { what: i.what } : {}), ...(i.why ? { why: i.why } : {}) });
+        const r = await ideas.evaluateIdea(cfg, ROOT, i.id, llm); note(true, `Evaluated: verdict ${r.evaluation?.verdict}`);
+      } else if (i.action === "reject") { ideas.rejectIdea(ROOT, i.id); note(true, "Discarded"); }
+      else if (i.action === "approve") {
+        ideas.approveIdea(ROOT, i.id); const g = ideas.getIdea(ROOT, i.id);
+        const gcfg = { ...cfg, gemini: { ...cfg.gemini, model: cfg.gemini.manual_models[0], fallback_models: cfg.gemini.manual_models.slice(1) } };
+        const out = await run({ cfg: gcfg, root: ROOT, today: now.toISOString().slice(0, 10), proposer: geminiProposer(gcfg, budget), templateName: g.template!, idea: `${g.title}: ${g.what}` });
+        ideas.markGenerated(ROOT, i.id, out.split("/").pop()!); note(true, `Generated ${out.split("/").pop()}`);
+      }
+      return 0;
+    } catch (e) {
+      const msg = e instanceof RunSkipped ? `Skipped, quota or outage: ${e.message}` : (e as Error).message.slice(0, 300);
+      note(false, msg); console.log(`::warning::${msg}`); return e instanceof RunSkipped || e instanceof RunFailed || /idea|evaluate|template/.test(msg) ? 0 : 1;
+    }
+  }
   if (args[0] === "idea") {
     const ideas = await import("./ideas.ts"), { geminiJson } = await import("./llm.ts");
-    const budget = new Budget(cfg.gemini.manual_max_calls, (e) => logUsage(usagePath(ROOT), { ts: new Date().toISOString(), kind: "gemini", ...e }));
+    const { manualCallsLeft } = await import("../api/_lib/caps.ts");
+    const budget = new Budget(manualCallsLeft(cfg, allUsage(ROOT), new Date()), (e) => logUsage(manualUsagePath(ROOT), { ts: new Date().toISOString(), kind: "gemini", ...e }));
     const llm: import("./ideas.ts").JsonFn = (c) => geminiJson(cfg, budget, c);
     const id = opt("id") ?? "", cmd = args[1];
     if (cmd === "list") { for (const i of ideas.listIdeas(ROOT)) console.log(`${i.id} [${i.status}] ${i.title}${i.evaluation ? ` (${i.evaluation.verdict})` : ""}`); return 0; }
@@ -72,11 +103,12 @@ async function main(): Promise<number> {
     if (cmd === "generate") {
       const i = ideas.getIdea(ROOT, id);
       if (i.status !== "approved") throw new Error(`idea is '${i.status}': only an approved idea can be generated`);
-      logUsage(usagePath(ROOT), { ts: new Date().toISOString(), kind: "actions", workflow: "generate", minutes_est: cfg.limits.actions.est_minutes_generate_run });
+      logUsage(manualUsagePath(ROOT), { ts: new Date().toISOString(), kind: "actions", workflow: "generate", minutes_est: cfg.limits.actions.est_minutes_generate_run });
       const gcfg = { ...cfg, gemini: { ...cfg.gemini, model: cfg.gemini.manual_models[0], fallback_models: cfg.gemini.manual_models.slice(1) } };
       const out = await run({ cfg: gcfg, root: ROOT, today: new Date().toISOString().slice(0, 10), proposer: geminiProposer(gcfg, budget), templateName: i.template!, idea: `${i.title}: ${i.what}` });
       ideas.markGenerated(ROOT, id, out.split("/").pop()!); console.log(`generated ${out}`); return 0;
     }
+    if (cmd === "reject") { console.log(JSON.stringify(ideas.rejectIdea(ROOT, id), null, 2)); return 0; }
     console.error("usage: cli.ts idea list|propose [--text T]|edit --id I [--title --what --why]|evaluate --id I|approve --id I|generate --id I"); return 2;
   }
   if (args[0] === "gallery") {

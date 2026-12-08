@@ -1,0 +1,62 @@
+name: idea
+# Started only by the dashboard function (or by hand). Does the idea flow: propose, evaluate, approve and generate, discard.
+# State lives on the `state` branch. A generate also commits the staged bundle to main, exactly like daily-stage.
+on:
+  workflow_dispatch:
+    inputs:
+      action: { description: "propose, evaluate, approve or reject", required: true, type: string }
+      id: { description: "idea id", required: false, type: string, default: "" }
+      title: { required: false, type: string, default: "" }
+      what: { required: false, type: string, default: "" }
+      why: { required: false, type: string, default: "" }
+      text: { required: false, type: string, default: "" }
+permissions:
+  contents: write
+concurrency:
+  group: idea
+  cancel-in-progress: false
+jobs:
+  idea:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Inputs go through env only, never straight into a shell command.
+      IDEA_ACTION: ${{ inputs.action }}
+      IDEA_ID: ${{ inputs.id }}
+      IDEA_TITLE: ${{ inputs.title }}
+      IDEA_WHAT: ${{ inputs.what }}
+      IDEA_WHY: ${{ inputs.why }}
+      IDEA_TEXT: ${{ inputs.text }}
+      STATE_DIR: .state-branch
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { ref: state, path: .state-branch }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Run the idea action (caps are checked first, nothing is spent if they refuse)
+        id: run
+        run: npx tsx src/cli.ts idea-run
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Commit state to the state branch
+        if: always()
+        working-directory: .state-branch
+        run: |
+          git config user.name "printforge-bot"
+          git config user.email "5106537+rajsek@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no state change"; exit 0; fi
+          git commit -m "state: ${IDEA_ACTION} ${IDEA_ID}"
+          for i in 1 2 3; do git pull --rebase origin state && git push origin HEAD:state && exit 0; sleep 3; done
+          exit 1
+      - name: Commit a generated bundle to main
+        if: always() && inputs.action == 'approve'
+        run: |
+          git config user.name "printforge-bot"
+          git config user.email "5106537+rajsek@users.noreply.github.com"
+          git add staged state/history.jsonl
+          if git diff --cached --quiet; then echo "nothing generated"; exit 0; fi
+          git commit -m "stage: model from approved idea ${IDEA_ID}" -m "Added by the idea workflow after the owner approved the idea. Review and print-test before any upload."
+          git pull --rebase origin main && git push origin HEAD:main

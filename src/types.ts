@@ -9,6 +9,7 @@ export interface Config {
   content: { blocked_terms: string[]; licence: LicenceConfig; disclose_ai: boolean; owner: string };
   publish: { categories: Record<string, string>; makerworld_upload_url: string; printables_upload_url: string };
   limits: Limits;
+  buttons: { repo: string; workflow: string; ref: string; state_branch: string; max_dispatches_per_day: number; cooldown_seconds: number; manual_calls_per_day: number; allowed_actions: string[]; max_ideas_listed: number };
   paths: { templates: string; staged: string; history: string; status: string; site: string };
 }
 
