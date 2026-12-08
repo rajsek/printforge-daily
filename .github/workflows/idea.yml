@@ -2,6 +2,9 @@ name: idea
 # Started only by the dashboard function (or by hand). Does the idea flow: propose, evaluate, approve and generate, discard.
 # State lives on the `state` branch. A generate also commits the staged bundle to main, exactly like daily-stage.
 on:
+  push:
+    branches: [feat/buttons]   # TEMPORARY, only to test this workflow before it exists on main
+    paths: ['.github/workflows/idea.yml']
   workflow_dispatch:
     inputs:
       action: { description: "propose, evaluate, approve or reject", required: true, type: string }
@@ -21,12 +24,12 @@ jobs:
     timeout-minutes: 15
     env:
       # Inputs go through env only, never straight into a shell command.
-      IDEA_ACTION: ${{ inputs.action }}
+      IDEA_ACTION: ${{ inputs.action || 'propose' }}
       IDEA_ID: ${{ inputs.id }}
       IDEA_TITLE: ${{ inputs.title }}
       IDEA_WHAT: ${{ inputs.what }}
       IDEA_WHY: ${{ inputs.why }}
-      IDEA_TEXT: ${{ inputs.text }}
+      IDEA_TEXT: ${{ inputs.text || 'a small hook to hang headphones under a desk' }}
       STATE_DIR: .state-branch
     steps:
       - uses: actions/checkout@v4
