@@ -37,7 +37,8 @@
     "max_attempts": 3
   },
   "dedup": {
-    "window_days": 14
+    "window_days": 14,
+    "unique_kind_days": 7
   },
   "calendar": {
     "enabled": false,

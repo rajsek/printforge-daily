@@ -21,9 +21,19 @@ export const isDuplicate = (entries: Entry[], template: string, params: Params, 
   return recent(entries, today, days).some((e) => e.template === template && JSON.stringify(e.params) === want);
 };
 
+/** Entries that count for variety: real past or same-day rows only. Future-dated rows (bad data) are ignored. */
+const pastOrToday = (entries: Entry[], today: string) => entries.filter((e) => Date.parse(e.date) <= Date.parse(today));
+
 /** Rotate templates: the one used longest ago (never used first), so output varies. */
-export function leastUsedTemplate(entries: Entry[], names: string[]): string {
-  const last = (n: string) => entries.filter((e) => e.template === n).map((e) => e.date).sort().pop() ?? "";
-  const count = (n: string) => entries.filter((e) => e.template === n).length;
+export function leastUsedTemplate(entries: Entry[], names: string[], today?: string): string {
+  const es = today ? pastOrToday(entries, today) : entries;
+  const last = (n: string) => es.filter((e) => e.template === n).map((e) => e.date).sort().pop() ?? "";
+  const count = (n: string) => es.filter((e) => e.template === n).length;
   return [...names].sort((a, b) => last(a).localeCompare(last(b)) || count(a) - count(b) || a.localeCompare(b))[0];
+}
+
+/** Strict variety rule: a kind of object (= template) already staged in the last `days` days is not allowed again. */
+export function freshTemplates(entries: Entry[], names: string[], today: string, days: number): string[] {
+  const used = new Set(pastOrToday(entries, today).filter((e) => Date.parse(today) - Date.parse(e.date) < days * dayMs).map((e) => e.template));
+  return names.filter((n) => !used.has(n));
 }
