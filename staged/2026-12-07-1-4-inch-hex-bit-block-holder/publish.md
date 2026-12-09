@@ -28,13 +28,12 @@ Tools / Tool organizers (suggestion, check the live category list)
 AI-assisted: the parameters and listing text were chosen with AI help. The design is an original parametric OpenSCAD template, checked by software but not yet print-tested.
 Tick the AI-assisted / AIGC option on the form.
 
-## Supports and orientation
-- Supports: OFF. The design needs no support material.
-- Orientation: Print flat on the base.
-- Overhangs are limited to 45 degrees and checked on the mesh (an estimate, not a slicer result). Bambu Studio: Support off; add a brim only if the part is tall and thin.
+## Supports and orientation (estimates)
+- Supports: see the Bambu Studio preview.
+- Template print notes: Print flat on the base.
 
 ## Print settings to quote
-- Layer height 0.2 mm, infill 15%, 3 walls, supports no
+- Layer height 0.2 mm, infill 15%, 3 walls, see the supports section
 - Print flat on the base. Marker discs are optional inlays; pause or use a multi-colour setup for them.
 - Part 1-4-inch-hex-bit-block-holder-body.stl (main colour)
 - Part 1-4-inch-hex-bit-block-holder-markers.stl (contrast colour, printed as inlay)
