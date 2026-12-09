@@ -1,0 +1,132 @@
+{
+  "title": "Hexagonal Desk Pen Cup",
+  "description": "A modern geometric pen holder designed with a clean hexagonal exterior. Keeps your workspace organized while adding a stylish touch to your desk.",
+  "kind": "desk organizer",
+  "date": "2026-12-09",
+  "status": "preview",
+  "ai_written": true,
+  "disclosure": "AI-written OpenSCAD, checked by code only (one solid, on the bed, walls, overhang estimate). Not slicer-tested, not printed, not reviewed by a person yet. Price, buyer and cost are estimates, not market data.",
+  "sale": {
+    "kind": "desk organizer",
+    "buyer": "Office workers and students looking to organize their stationery with a modern aesthetic.",
+    "price_min_inr": 299,
+    "price_max_inr": 599,
+    "colours": [
+      "Matte Black",
+      "Silk Gold",
+      "Marble White",
+      "Slate Grey"
+    ],
+    "personalisation": "none",
+    "source": "AI opinion, not market data"
+  },
+  "cost": {
+    "grams": 36.4,
+    "print_hours": 3.6,
+    "material_inr": 43.7,
+    "electricity_inr": 5.4,
+    "unit_cost_inr": 49.1,
+    "shipping_inr": [
+      79,
+      99
+    ],
+    "margin_inr": [
+      151,
+      471
+    ],
+    "estimate": true,
+    "assumptions": "PLA 1200 INR/kg, density 1.24 g/cm3, 50% of the solid volume as filament (walls plus infill guess), 10 g per print hour, electricity 1.5 INR/h, shipping 79-99 INR per parcel. Excludes marketplace fees, packaging, taxes and your time."
+  },
+  "supports": {
+    "level": "none",
+    "overhang_area_mm2": 0,
+    "overhang_fraction": 0,
+    "flat_fraction": 0,
+    "height_mm": 80,
+    "footprint_mm": [
+      69.3,
+      80
+    ],
+    "overhang_height_range_mm": [
+      0,
+      0
+    ],
+    "best": {
+      "label": "as modelled (Z up)",
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "overhang_area_mm2": 0,
+      "overhang_fraction": 0,
+      "bed_contact_mm2": 4156.9,
+      "height_mm": 80
+    },
+    "estimate": true
+  },
+  "supports_advice": [
+    "Supports: OFF. Overhang area is about 0 mm2 (0.0% of the surface), under the 2% limit.",
+    "Print as modelled (Z up).",
+    "Estimate from face angles on the mesh, not a slicer result: check Bambu Studio's support preview and adjust."
+  ],
+  "validation": {
+    "stats": {
+      "freeform": {
+        "faces": 44,
+        "volume_mm3": 58682.7,
+        "bodies": 1,
+        "extents_mm": [
+          80,
+          69.28,
+          80
+        ],
+        "thin_wall_fraction": 0,
+        "smallest_wall_mm": 2.6,
+        "overhang_fraction": 0,
+        "supports": {
+          "level": "none",
+          "overhang_area_mm2": 0,
+          "overhang_fraction": 0,
+          "flat_fraction": 0,
+          "height_mm": 80,
+          "footprint_mm": [
+            69.3,
+            80
+          ],
+          "overhang_height_range_mm": [
+            0,
+            0
+          ],
+          "best": {
+            "label": "as modelled (Z up)",
+            "up": [
+              0,
+              0,
+              1
+            ],
+            "overhang_area_mm2": 0,
+            "overhang_fraction": 0,
+            "bed_contact_mm2": 4156.9,
+            "height_mm": 80
+          },
+          "estimate": true
+        }
+      },
+      "assembly_extents_mm": [
+        80,
+        69.28,
+        80
+      ]
+    },
+    "warnings": [],
+    "ai_attempts": 1,
+    "ai_calls": 1,
+    "earlier_failures": []
+  },
+  "files": [
+    "hexagonal-desk-pen-cup.stl",
+    "hexagonal-desk-pen-cup.scad",
+    "preview.png"
+  ]
+}

@@ -1,0 +1,139 @@
+{
+  "title": "Rounded Desk Edge Cable Organizer Clip",
+  "description": "This cable clip slides securely over a standard desk edge to keep charging and peripheral cords neatly in place. It features three snap-in slots to prevent cables from slipping off the table when unplugged. Print flat on the bed with no supports required.",
+  "tags": [
+    "cable management",
+    "desk organizer",
+    "cord holder",
+    "workspace",
+    "accessory"
+  ],
+  "template": "cable_clip",
+  "params": {
+    "desk_thickness": 30,
+    "clamp_depth": 30,
+    "clearance_desk": 0.4,
+    "width": 24,
+    "arm_thickness": 3.2,
+    "cable_diameter": 5,
+    "cable_count": 3,
+    "clearance_cable": 0.4,
+    "style": "rounded"
+  },
+  "date": "2026-12-09",
+  "customizable": true,
+  "presets": [
+    "Desk 15 mm",
+    "Desk 20 mm",
+    "Desk 25 mm",
+    "Desk 30 mm"
+  ],
+  "licence": "sdfl",
+  "licence_name": "Standard Digital File License",
+  "ai_assisted": true,
+  "parts": [
+    {
+      "file": "rounded-desk-edge-cable-organizer-clip-body.stl",
+      "colour_hint": "single colour"
+    }
+  ],
+  "print": {
+    "layer_height": 0.2,
+    "infill_percent": 20,
+    "walls": 4,
+    "supports": false,
+    "notes": "Lay the clip on its side so the C-shape is visible from above; layers then run around the arms. PLA may be stiff, PETG flexes better for the cable slots."
+  },
+  "supports": {
+    "level": "none",
+    "overhang_area_mm2": 0,
+    "overhang_fraction": 0,
+    "flat_fraction": 0,
+    "height_mm": 24,
+    "footprint_mm": [
+      36.8,
+      40.2
+    ],
+    "overhang_height_range_mm": [
+      0,
+      0
+    ],
+    "best": {
+      "label": "as modelled (Z up)",
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "overhang_area_mm2": 0,
+      "overhang_fraction": 0,
+      "bed_contact_mm2": 561.2,
+      "height_mm": 24
+    },
+    "estimate": true
+  },
+  "supports_advice": [
+    "Supports: OFF. Overhang area is about 0 mm2 (0.0% of the surface), under the 2% limit.",
+    "Print as modelled (Z up).",
+    "Estimate from face angles on the mesh, not a slicer result: check Bambu Studio's support preview and adjust."
+  ],
+  "validation": {
+    "stats": {
+      "body": {
+        "faces": 832,
+        "volume_mm3": 13469.5,
+        "bodies": 1,
+        "extents_mm": [
+          40.2,
+          36.8,
+          24
+        ],
+        "thin_wall_fraction": 0,
+        "smallest_wall_mm": 2.4,
+        "overhang_fraction": 0,
+        "supports": {
+          "level": "none",
+          "overhang_area_mm2": 0,
+          "overhang_fraction": 0,
+          "flat_fraction": 0,
+          "height_mm": 24,
+          "footprint_mm": [
+            36.8,
+            40.2
+          ],
+          "overhang_height_range_mm": [
+            0,
+            0
+          ],
+          "best": {
+            "label": "as modelled (Z up)",
+            "up": [
+              0,
+              0,
+              1
+            ],
+            "overhang_area_mm2": 0,
+            "overhang_fraction": 0,
+            "bed_contact_mm2": 561.2,
+            "height_mm": 24
+          },
+          "estimate": true
+        }
+      },
+      "assembly_extents_mm": [
+        40.2,
+        36.8,
+        24
+      ]
+    },
+    "warnings": []
+  },
+  "upload_checklist": [
+    "Print it on your own printer and check it fits and works",
+    "Take at least 3 real photos from different angles (MakerWorld requires them; the preview image is not a photo)",
+    "Tag it as AI-assisted / AIGC on MakerWorld and Printables",
+    "Check the title, tags and description match what you printed",
+    "Slice in Bambu Studio and upload the .3mf as the print profile",
+    "Upload by hand (there is no upload API and bots are not allowed)"
+  ]
+}

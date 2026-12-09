@@ -72,3 +72,15 @@ describe("pipeline (real OpenSCAD compile, real validation, real render)", () =>
     await expect(run({ cfg, root, today: "2026-12-08", templateName: "cable_clip", log: quiet })).rejects.toThrow(/openscad failed|no geometry/);
   }, 60_000);
 });
+
+describe("variety rule in the pipeline", () => {
+  it("auto-pick takes the unused kind, then skips instead of repeating a kind within 7 days", async () => {
+    const root = tempRoot();
+    writeFileSync(join(root, "state/history.jsonl"), JSON.stringify({ date: "2026-12-08", template: "bit_holder", params: {}, title: "x" }) + "\n");
+    const out = await run({ cfg, root, today: "2026-12-09", log: quiet });
+    expect(readFileSync(join(out, "metadata.json"), "utf8")).toContain("cable_clip");
+    await expect(run({ cfg, root, today: "2026-12-10", log: quiet })).rejects.toBeInstanceOf(RunSkipped);
+    const later = await run({ cfg, root, today: "2026-12-16", log: quiet });
+    expect(readFileSync(join(later, "metadata.json"), "utf8")).toContain("bit_holder");
+  }, 120_000);
+});

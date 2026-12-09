@@ -38,6 +38,8 @@ describe("history", () => {
   it("rotates to the least recently used template", () => {
     expect(history.leastUsedTemplate([e("2026-12-01", "a", 1), e("2026-12-02", "b", 1)], ["a", "b"])).toBe("a");
     expect(history.leastUsedTemplate([], ["b", "a"])).toBe("a");
+    // a future-dated bad row must not make a template look recently used
+    expect(history.leastUsedTemplate([e("2026-12-08", "a", 1), e("2026-12-09", "b", 1)], ["a", "b"], "2026-12-08")).toBe("b");
   });
   it("detects duplicates only inside the window", () => {
     const h = [e("2026-12-01", "a", 5)];
@@ -81,5 +83,16 @@ describe("gemini client", () => {
   });
   it("needs a key", async () => {
     await expect(geminiProposer(cfg, new Budget(1), {} as NodeJS.ProcessEnv)(clip, [], null, [])).rejects.toThrow(/GEMINI_API_KEY/);
+  });
+});
+
+describe("strict 7-day variety rule", () => {
+  const e = (date: string, template: string) => ({ date, template, params: {}, title: template });
+  it("excludes a kind used within the window and ignores future rows", () => {
+    const h = [e("2026-12-08", "a"), e("2026-12-12", "b")];
+    expect(history.freshTemplates(h, ["a", "b", "c"], "2026-12-09", 7)).toEqual(["b", "c"]);
+    expect(history.freshTemplates(h, ["a", "b", "c"], "2026-12-15", 7)).toEqual(["a", "c"]);
+    expect(history.freshTemplates(h, ["a", "b", "c"], "2026-12-19", 7)).toEqual(["a", "b", "c"]);
+    expect(history.freshTemplates(h, ["a", "b", "c"], "2026-12-14", 7)).toEqual(["c"]);
   });
 });

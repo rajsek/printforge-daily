@@ -1,4 +1,3 @@
-{"date":"2026-12-08","template":"bit_holder","params":{"hole_diameters":[3,4,5,6,8],"wall":3,"depth":25,"base":7},"title":"Drill Bit Holder Block, 3 to 8 mm"}
-{"date":"2026-12-09","template":"cable_clip","params":{"desk_thickness":25,"clamp_depth":30,"width":20,"cable_diameter":6,"cable_count":2},"title":"Desk Edge Cable Clip, 2 Cable Slots"}
 {"date":"2026-12-07","template":"bit_holder","params":{"hole_diameters":[6.5,6.5,6.5,6.5,6.5,6.5,6.5,6.5],"wall":4,"depth":20,"base":8},"title":"1/4 Inch Hex Bit Block Holder"}
 {"date":"2026-12-08","template":"bit_holder","params":{"hole_diameters":[1.5,2,2.5,3,3.5,4,4.5,5],"clearance":0.3,"wall":3.5,"depth":22,"base":9,"edge":0.8,"style":"chamfered"},"title":"Chamfered Precision Bit Storage Block"}
+{"date":"2026-12-09","template":"cable_clip","params":{"desk_thickness":30,"clamp_depth":30,"clearance_desk":0.4,"width":24,"arm_thickness":3.2,"cable_diameter":5,"cable_count":3,"clearance_cable":0.4,"style":"rounded"},"title":"Rounded Desk Edge Cable Organizer Clip"}

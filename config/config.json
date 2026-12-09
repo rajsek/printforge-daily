@@ -37,7 +37,22 @@
     "max_attempts": 3
   },
   "dedup": {
-    "window_days": 14
+    "window_days": 14,
+    "unique_kind_days": 7
+  },
+  "market": {
+    "pla_inr_per_kg": 1200,
+    "density_g_cm3": 1.24,
+    "fill_factor": 0.5,
+    "grams_per_hour": 10,
+    "electricity_inr_per_hour": 1.5,
+    "shipping_inr": [79, 99]
+  },
+  "freeform": {
+    "max_retries": 3,
+    "daily_attempts": 6,
+    "models": ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"],
+    "previews_dir": "previews"
   },
   "calendar": {
     "enabled": false,
