@@ -1,0 +1,132 @@
+{
+  "title": "Dog Bone Pet Keychain Tag",
+  "description": "A durable bone-shaped keychain tag featuring a raised paw print design in the center. Perfect for attaching to pet collars or sets of keys.",
+  "kind": "pet keychain tag",
+  "date": "2026-12-09",
+  "status": "preview",
+  "ai_written": true,
+  "disclosure": "AI-written OpenSCAD, checked by code only (one solid, on the bed, walls, overhang estimate). Not slicer-tested, not printed, not reviewed by a person yet. Price, buyer and cost are estimates, not market data.",
+  "sale": {
+    "kind": "pet keychain tag",
+    "buyer": "Pet owners looking for a cute and customisable ID or keychain accessory.",
+    "price_min_inr": 150,
+    "price_max_inr": 300,
+    "colours": [
+      "White",
+      "Black",
+      "Blue",
+      "Pink"
+    ],
+    "personalisation": "none",
+    "source": "AI opinion, not market data"
+  },
+  "cost": {
+    "grams": 3.4,
+    "print_hours": 0.3,
+    "material_inr": 4.1,
+    "electricity_inr": 0.5,
+    "unit_cost_inr": 4.6,
+    "shipping_inr": [
+      79,
+      99
+    ],
+    "margin_inr": [
+      46,
+      216
+    ],
+    "estimate": true,
+    "assumptions": "PLA 1200 INR/kg, density 1.24 g/cm3, 50% of the solid volume as filament (walls plus infill guess), 10 g per print hour, electricity 1.5 INR/h, shipping 79-99 INR per parcel. Excludes marketplace fees, packaging, taxes and your time."
+  },
+  "supports": {
+    "level": "none",
+    "overhang_area_mm2": 0,
+    "overhang_fraction": 0,
+    "flat_fraction": 0,
+    "height_mm": 5,
+    "footprint_mm": [
+      25,
+      60
+    ],
+    "overhang_height_range_mm": [
+      0,
+      0
+    ],
+    "best": {
+      "label": "as modelled (Z up)",
+      "up": [
+        0,
+        0,
+        1
+      ],
+      "overhang_area_mm2": 0,
+      "overhang_fraction": 0,
+      "bed_contact_mm2": 1344.9,
+      "height_mm": 5
+    },
+    "estimate": true
+  },
+  "supports_advice": [
+    "Supports: OFF. Overhang area is about 0 mm2 (0.0% of the surface), under the 2% limit.",
+    "Print as modelled (Z up).",
+    "Estimate from face angles on the mesh, not a slicer result: check Bambu Studio's support preview and adjust."
+  ],
+  "validation": {
+    "stats": {
+      "freeform": {
+        "faces": 1320,
+        "volume_mm3": 5427.3,
+        "bodies": 1,
+        "extents_mm": [
+          60,
+          25,
+          5
+        ],
+        "thin_wall_fraction": 0,
+        "smallest_wall_mm": 2.49,
+        "overhang_fraction": 0,
+        "supports": {
+          "level": "none",
+          "overhang_area_mm2": 0,
+          "overhang_fraction": 0,
+          "flat_fraction": 0,
+          "height_mm": 5,
+          "footprint_mm": [
+            25,
+            60
+          ],
+          "overhang_height_range_mm": [
+            0,
+            0
+          ],
+          "best": {
+            "label": "as modelled (Z up)",
+            "up": [
+              0,
+              0,
+              1
+            ],
+            "overhang_area_mm2": 0,
+            "overhang_fraction": 0,
+            "bed_contact_mm2": 1344.9,
+            "height_mm": 5
+          },
+          "estimate": true
+        }
+      },
+      "assembly_extents_mm": [
+        60,
+        25,
+        5
+      ]
+    },
+    "warnings": [],
+    "ai_attempts": 1,
+    "ai_calls": 1,
+    "earlier_failures": []
+  },
+  "files": [
+    "dog-bone-pet-keychain-tag.stl",
+    "dog-bone-pet-keychain-tag.scad",
+    "preview.png"
+  ]
+}
