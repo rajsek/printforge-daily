@@ -10,12 +10,12 @@
   "evaluation": {
     "usefulness": {
       "score": 4,
-      "note": "Extremely popular for gifts, kids, and desk toys, especially with custom text."
+      "note": "Extremely popular for gifts, kids, and desk toys, especially with customization."
     },
     "printability": {
       "score": 3,
       "supports": "none",
-      "note": "Requires precise first-layer adhesion and well-tuned retraction to prevent fused joints."
+      "note": "Requires precise first-layer calibration and good bed adhesion; many small tolerances can fuse if the printer is uncalibrated."
     },
     "template_fit": {
       "template": null,
@@ -30,7 +30,7 @@
       "matches": []
     },
     "verdict": "revise",
-    "summary": "Reason: no matching template. A viral and engaging print-in-place concept that prints entirely flat on the bed without supports, though tight tolerances demand a well-calibrated FDM printer.",
+    "summary": "Reason: no matching template. Print-in-place articulated fidgets are viral hits that require careful printer tuning to prevent fused joints, but print fully assembled without supports.",
     "ai_used": true
   }
 }

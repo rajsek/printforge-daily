@@ -10,3 +10,6 @@
 {"ts":"2026-12-08T03:01:11.635Z","kind":"gemini","model":"gemini-3.5-flash-lite","status":200,"purpose":"idea-evaluate"}
 {"ts":"2026-12-08T03:02:24.251Z","kind":"actions","workflow":"idea","minutes_est":5}
 {"ts":"2026-12-08T03:02:25.563Z","kind":"gemini","model":"gemini-3.5-flash-lite","status":200,"purpose":"idea-evaluate"}
+{"ts":"2026-12-10T15:21:32.892Z","kind":"actions","workflow":"idea","minutes_est":5}
+{"ts":"2026-12-10T15:21:33.725Z","kind":"gemini","model":"gemini-3.5-flash-lite","status":503,"purpose":"idea-evaluate"}
+{"ts":"2026-12-10T15:22:01.193Z","kind":"gemini","model":"gemini-3.5-flash-lite","status":200,"purpose":"idea-evaluate"}
