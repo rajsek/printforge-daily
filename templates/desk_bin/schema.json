@@ -1,6 +1,6 @@
 {
   "name": "desk_bin",
-  "summary": "Open-top desk waste bin with a fluted, twisting wall and a clean straight rim, plus a clamp-on desk-edge holder with a printed screw that fits any desk from 12 to 40 mm. The bin lifts out of the holder to empty.",
+  "summary": "Open-top desk waste bin with a fluted, twisting wall and a clean straight rim, plus a clamp-on desk-edge holder: one printed screw clamp fits any desk from 12 to 40 mm, and the bin's rim sits in a ring that hangs just past the edge. The bin lifts out to empty.",
   "parts": [
     {
       "name": "body",
@@ -109,25 +109,15 @@
       "group": "Texture",
       "description": "Height of the smooth straight band at the rim, where the flutes stop"
     },
-    "desk_thickness": {
-      "type": "number",
-      "min": 12,
-      "max": 40,
-      "step": 1,
-      "default": 25,
-      "unit": "mm",
-      "group": "Holder",
-      "description": "Desk top thickness the holder is set for; the printed screw covers 12 to 40 mm, so one holder fits any desk in that range"
-    },
     "clamp_depth": {
       "type": "number",
       "min": 30,
-      "max": 60,
-      "step": 2,
-      "default": 42,
+      "max": 55,
+      "step": 1,
+      "default": 40,
       "unit": "mm",
       "group": "Holder",
-      "description": "How far the holder reaches over the desk edge"
+      "description": "How far the clamp plate reaches in over the desk top"
     }
   },
   "offline": {

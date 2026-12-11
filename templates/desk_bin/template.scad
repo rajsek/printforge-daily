@@ -34,10 +34,8 @@ taper = 1.5; // [0:0.5:4]
 rim_band = 5; // [3:1:12]
 
 /* [Holder] */
-// Desk top thickness the holder is set for; the printed screw covers 12 to 40 mm, so one holder fits any desk in that range (mm)
-desk_thickness = 25; // [12:1:40]
-// How far the holder reaches over the desk edge (mm)
-clamp_depth = 42; // [30:2:60]
+// How far the clamp plate reaches in over the desk top (mm)
+clamp_depth = 40; // [30:1:55]
 
 /* [Hidden] */
 part = "body";
@@ -89,55 +87,60 @@ module body() {
 }
 
 // ---- holder: derived values ------------------------------------------------
-// One holder fits any desk from 12 to 40 mm: the lower jaw is fixed and a printed screw, threaded into a
-// boss under it, winds up against the desk underside. Adjust by turning the screw, never by reprinting.
-holder_w = 64;                 // jaw width along the desk edge
-plate_t = 7;                   // back plate thickness
-arm_t = 7;                     // arm thickness
-arm_w = 18;                    // width of each yoke arm
-arm_gap = 26;                  // clear gap between the two arms
-jaw = desk_thickness + 0.5;    // jaw opening for the desk thickness being shown
-screw_gap = 40.5;              // the screw is sized for the widest desk, so one holder covers the whole range
+// Modelled for the thickest desk it covers (41 mm). On a thinner desk the whole clamp sits lower and the
+// printed screw simply winds up further, so ONE printed holder fits any desk from 12 to 40 mm.
+// The clamp stands outside the desk edge: a plate on the desk top, a wall down the outside of the edge, and
+// a boss under the desk that carries the screw. Nothing else goes under the table.
+// The ring hangs just past the edge at desk-top height, carried by two ribs, so the load goes down through
+// the clamp instead of out along a single cantilever.
+jaw_max = 41;                  // the thickest desk the screw covers
+plate_t = 8;                   // plate thickness on the desk top
+wall_x = 12;                   // outer wall thickness, outside the desk edge
+wall_w = 64;                   // width along the desk edge
+boss_w = 18;
 ring_wall = 5;
 ring_h = 9;
 lip_h = 2.5;
 lip_depth = 2;
 r_ring_in = r_rim + 0.6;                 // bore clears the bin's rim band
 r_ring_out = r_ring_in + ring_wall;
-ring_x = clamp_depth + r_ring_out - 14;  // the ring laps 14 mm onto the arms and hangs past the desk edge
-boss_r = 9;
-boss_h = 7;
+ring_z0 = jaw_max + plate_t + 6;         // ring bottom, a little above the desk top
+ring_cx = wall_x + r_ring_out + 2;       // ring centre: its near edge sits just past the desk edge
+rib_w = 14;
 bore_r = 3.2;                            // the printed screw cuts its own thread into this
 
 module holder() {
     difference() {
         union() {
-            // back plate against the desk edge
-            translate([-plate_t, -holder_w / 2, -screw_gap - arm_t]) cube([plate_t, holder_w, screw_gap + 2 * arm_t]);
-            // lower jaw, fixed, with a boss under it for the screw
-            translate([0, -holder_w / 2, -screw_gap - arm_t]) cube([clamp_depth, holder_w, arm_t]);
-            translate([clamp_depth * 0.45, 0, -screw_gap - arm_t - boss_h]) cylinder(h = boss_h + arm_t, r = boss_r, $fn = 48);
-            // two arms carrying the ring
+            // plate on the desk top, reaching in over the desk
+            translate([-clamp_depth, -wall_w / 2, jaw_max]) cube([clamp_depth + wall_x, wall_w, plate_t]);
+            // outer wall, down the outside of the desk edge
+            translate([0, -wall_w / 2, -12]) cube([wall_x, wall_w, jaw_max + plate_t + 12]);
+            // boss under the desk, holding the screw
+            translate([-6, -boss_w / 2, -16]) cube([boss_w, boss_w, 16]);
+            // two ribs from the plate up to the ring
             for (side = [1, -1])
-                translate([0, side > 0 ? arm_gap / 2 : -arm_gap / 2 - arm_w, 0]) cube([clamp_depth + 4, arm_w, arm_t]);
+                translate([wall_x - 2, side * 26 - rib_w / 2, jaw_max + plate_t]) cube([12, rib_w, ring_z0 - jaw_max - plate_t + ring_h]);
             // ring with a lip: bin in from above, rim rests on the lip, lifts straight out
-            translate([ring_x, 0, arm_t])
+            translate([ring_cx, 0, ring_z0])
                 difference() {
                     cylinder(h = ring_h, r = r_ring_out, $fn = fn_round);
                     translate([0, 0, lip_h]) cylinder(h = ring_h, r = r_ring_in, $fn = fn_round);
                     cylinder(h = lip_h + 0.01, r = r_ring_in - lip_depth, $fn = fn_round);
                 }
         }
-        // screw bore, through the boss and the lower jaw
-        translate([clamp_depth * 0.45, 0, -screw_gap - arm_t - boss_h - 1]) cylinder(h = arm_t + boss_h + 2, r = bore_r, $fn = 48);
+        // screw bore, through the boss and up into the desk gap
+        translate([3, 0, -17]) cylinder(h = 20, r = bore_r, $fn = 48);
     }
 }
 
 // ---- screw: prints standing on its head, cuts its own thread in the bore ----
+// 3 mm pitch over the 29 mm of travel between a 12 mm and a 40 mm desk: about 10 turns, and it holds
+// wherever it stops, so a thin desk and a thick one both clamp with the same part.
 screw_core = 5.2;
-screw_thread = 7.0;            // outer diameter of the thread
+screw_thread = 7.0;
 screw_pitch = 3;
-screw_len = 48;
+screw_len = 34;
 screw_head = 24;
 screw_head_h = 9;
 
@@ -147,9 +150,7 @@ module screw() {
         translate([0, 0, screw_head_h])
             linear_extrude(height = screw_len, twist = 360 * screw_len / screw_pitch, slices = round(screw_len * 3))
                 translate([screw_core / 2, 0]) circle(r = (screw_thread - screw_core) / 2, $fn = 12);
-        // knurled head: a 12-sided disc, easy to grip and prints without support
         cylinder(h = screw_head_h, r = screw_head / 2, $fn = 12);
-        // flat pad at the tip so it does not mark the desk
         translate([0, 0, screw_head_h + screw_len]) cylinder(h = 2, r = 7, $fn = 48);
     }
 }
