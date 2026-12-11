@@ -34,8 +34,8 @@ taper = 1.5; // [0:0.5:4]
 rim_band = 5; // [3:1:12]
 
 /* [Holder] */
-// Desk top thickness the holder clamps to (mm)
-desk_thickness = 25; // [15:1:45]
+// Desk top thickness the holder is set for; the printed screw covers 12 to 40 mm, so one holder fits any desk in that range (mm)
+desk_thickness = 25; // [12:1:40]
 // How far the holder reaches over the desk edge (mm)
 clamp_depth = 42; // [30:2:60]
 
@@ -89,12 +89,15 @@ module body() {
 }
 
 // ---- holder: derived values ------------------------------------------------
+// One holder fits any desk from 12 to 40 mm: the lower jaw is fixed and a printed screw, threaded into a
+// boss under it, winds up against the desk underside. Adjust by turning the screw, never by reprinting.
 holder_w = 64;                 // jaw width along the desk edge
 plate_t = 7;                   // back plate thickness
 arm_t = 7;                     // arm thickness
 arm_w = 18;                    // width of each yoke arm
 arm_gap = 26;                  // clear gap between the two arms
-jaw = desk_thickness + 0.5;    // jaw opening, a hair over the desk top
+jaw = desk_thickness + 0.5;    // jaw opening for the desk thickness being shown
+screw_gap = 40.5;              // the screw is sized for the widest desk, so one holder covers the whole range
 ring_wall = 5;
 ring_h = 9;
 lip_h = 2.5;
@@ -102,28 +105,55 @@ lip_depth = 2;
 r_ring_in = r_rim + 0.6;                 // bore clears the bin's rim band
 r_ring_out = r_ring_in + ring_wall;
 ring_x = clamp_depth + r_ring_out - 14;  // the ring laps 14 mm onto the arms and hangs past the desk edge
+boss_r = 9;
+boss_h = 7;
+bore_r = 3.2;                            // the printed screw cuts its own thread into this
 
 module holder() {
-    union() {
-        // back plate against the desk edge
-        translate([-plate_t, -holder_w / 2, -arm_t]) cube([plate_t, holder_w, jaw + 2 * arm_t]);
-        // lower jaw, ramped up toward the tip so the clamp grips the desk underside by hand
-        hull() {
-            translate([0, -holder_w / 2, -arm_t]) cube([1, holder_w, arm_t]);
-            translate([clamp_depth - 1, -holder_w / 2, -arm_t + 1.5]) cube([1, holder_w, arm_t]);
+    difference() {
+        union() {
+            // back plate against the desk edge
+            translate([-plate_t, -holder_w / 2, -screw_gap - arm_t]) cube([plate_t, holder_w, screw_gap + 2 * arm_t]);
+            // lower jaw, fixed, with a boss under it for the screw
+            translate([0, -holder_w / 2, -screw_gap - arm_t]) cube([clamp_depth, holder_w, arm_t]);
+            translate([clamp_depth * 0.45, 0, -screw_gap - arm_t - boss_h]) cylinder(h = boss_h + arm_t, r = boss_r, $fn = 48);
+            // two arms carrying the ring
+            for (side = [1, -1])
+                translate([0, side > 0 ? arm_gap / 2 : -arm_gap / 2 - arm_w, 0]) cube([clamp_depth + 4, arm_w, arm_t]);
+            // ring with a lip: bin in from above, rim rests on the lip, lifts straight out
+            translate([ring_x, 0, arm_t])
+                difference() {
+                    cylinder(h = ring_h, r = r_ring_out, $fn = fn_round);
+                    translate([0, 0, lip_h]) cylinder(h = ring_h, r = r_ring_in, $fn = fn_round);
+                    cylinder(h = lip_h + 0.01, r = r_ring_in - lip_depth, $fn = fn_round);
+                }
         }
-        // two arms carrying the ring
-        for (side = [1, -1])
-            translate([0, side > 0 ? arm_gap / 2 : -arm_gap / 2 - arm_w, jaw]) cube([clamp_depth + 4, arm_w, arm_t]);
-        // ring with a lip: bin in from above, rim rests on the lip, lifts straight out
-        translate([ring_x, 0, jaw + arm_t])
-            difference() {
-                cylinder(h = ring_h, r = r_ring_out, $fn = fn_round);
-                translate([0, 0, lip_h]) cylinder(h = ring_h, r = r_ring_in, $fn = fn_round);
-                cylinder(h = lip_h + 0.01, r = r_ring_in - lip_depth, $fn = fn_round);
-            }
+        // screw bore, through the boss and the lower jaw
+        translate([clamp_depth * 0.45, 0, -screw_gap - arm_t - boss_h - 1]) cylinder(h = arm_t + boss_h + 2, r = bore_r, $fn = 48);
+    }
+}
+
+// ---- screw: prints standing on its head, cuts its own thread in the bore ----
+screw_core = 5.2;
+screw_thread = 7.0;            // outer diameter of the thread
+screw_pitch = 3;
+screw_len = 48;
+screw_head = 24;
+screw_head_h = 9;
+
+module screw() {
+    union() {
+        translate([0, 0, screw_head_h]) cylinder(h = screw_len, r = screw_core / 2, $fn = 48);
+        translate([0, 0, screw_head_h])
+            linear_extrude(height = screw_len, twist = 360 * screw_len / screw_pitch, slices = round(screw_len * 3))
+                translate([screw_core / 2, 0]) circle(r = (screw_thread - screw_core) / 2, $fn = 12);
+        // knurled head: a 12-sided disc, easy to grip and prints without support
+        cylinder(h = screw_head_h, r = screw_head / 2, $fn = 12);
+        // flat pad at the tip so it does not mark the desk
+        translate([0, 0, screw_head_h + screw_len]) cylinder(h = 2, r = 7, $fn = 48);
     }
 }
 
 if (part == "body") body();
 if (part == "holder") holder();
+if (part == "screw") screw();

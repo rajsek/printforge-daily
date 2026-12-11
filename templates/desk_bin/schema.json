@@ -1,6 +1,6 @@
 {
   "name": "desk_bin",
-  "summary": "Open-top desk waste bin with a fluted, twisting wall, a clean straight rim and a clamp-on desk-edge holder. The bin lifts out of the holder to empty. Prints on a P1S; the bin needs no supports.",
+  "summary": "Open-top desk waste bin with a fluted, twisting wall and a clean straight rim, plus a clamp-on desk-edge holder with a printed screw that fits any desk from 12 to 40 mm. The bin lifts out of the holder to empty.",
   "parts": [
     {
       "name": "body",
@@ -11,7 +11,13 @@
       "name": "holder",
       "check_wall": false,
       "supports": true,
-      "colour_hint": "same as the foot band; the wall check is off for this part (solid clamp jaws, not a shell)"
+      "colour_hint": "same as the foot band"
+    },
+    {
+      "name": "screw",
+      "check_wall": false,
+      "supports": true,
+      "colour_hint": "same as the holder"
     }
   ],
   "params": {
@@ -105,13 +111,13 @@
     },
     "desk_thickness": {
       "type": "number",
-      "min": 15,
-      "max": 45,
+      "min": 12,
+      "max": 40,
       "step": 1,
       "default": 25,
       "unit": "mm",
       "group": "Holder",
-      "description": "Desk top thickness the holder clamps to"
+      "description": "Desk top thickness the holder is set for; the printed screw covers 12 to 40 mm, so one holder fits any desk in that range"
     },
     "clamp_depth": {
       "type": "number",
