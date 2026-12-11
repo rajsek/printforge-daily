@@ -28,7 +28,7 @@ export interface ParamSpec {
   unit?: string; group?: string;
   default: ParamValue; description: string;
 }
-export interface PartSpec { name: string; check_wall: boolean; colour_hint?: string }
+export interface PartSpec { name: string; check_wall: boolean; supports?: boolean; colour_hint?: string }
 export interface Schema {
   name: string; summary: string; customizable: boolean; parts: PartSpec[]; params: Record<string, ParamSpec>; presets?: Preset[];
   offline: Listing; print: { layer_height: number; infill_percent: number; walls: number; supports: boolean; notes: string };

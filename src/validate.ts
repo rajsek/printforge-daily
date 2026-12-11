@@ -56,7 +56,9 @@ export function validateBed(meshes: Mesh[], cfg: Config, rep: Report) {
 export function validateModel(t: Template, meshes: Record<string, Mesh>, cfg: Config): Report {
   const rep: Report = { errors: [], warnings: [], stats: {} };
   const flags = new Map(t.schema.parts.map((p) => [p.name, p.check_wall]));
-  for (const [name, m] of Object.entries(meshes)) validatePart(name, m, flags.get(name) ?? true, cfg, rep, !t.schema.print.supports);
+  // A part may declare that it needs supports even when the rest of the model does not (a clamp, for example).
+  const needsSupports = new Map(t.schema.parts.map((p) => [p.name, p.supports ?? false]));
+  for (const [name, m] of Object.entries(meshes)) validatePart(name, m, flags.get(name) ?? true, cfg, rep, !t.schema.print.supports && !needsSupports.get(name));
   if (!rep.errors.length) validateBed(Object.values(meshes), cfg, rep);
   return rep;
 }

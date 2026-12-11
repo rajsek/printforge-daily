@@ -1,11 +1,17 @@
 {
   "name": "desk_bin",
-  "summary": "Open-top desk waste bin with a smooth foot and a fluted wall that twists as it rises. The foot takes a second colour as a band. Prints upright, no supports.",
+  "summary": "Open-top desk waste bin with a fluted, twisting wall, a clean straight rim and a clamp-on desk-edge holder. The bin lifts out of the holder to empty. Prints on a P1S; the bin needs no supports.",
   "parts": [
     {
       "name": "body",
       "check_wall": true,
-      "colour_hint": "one colour, optional second colour above the band"
+      "colour_hint": "one colour, second colour for the foot band"
+    },
+    {
+      "name": "holder",
+      "check_wall": false,
+      "supports": true,
+      "colour_hint": "same as the foot band; the wall check is off for this part (solid clamp jaws, not a shell)"
     }
   ],
   "params": {
@@ -86,6 +92,36 @@
       "unit": "deg",
       "group": "Shape",
       "description": "How much the wall leans outward toward the rim. 0 is a straight cylinder"
+    },
+    "rim_band": {
+      "type": "number",
+      "min": 3,
+      "max": 12,
+      "step": 1,
+      "default": 5,
+      "unit": "mm",
+      "group": "Texture",
+      "description": "Height of the smooth straight band at the rim, where the flutes stop"
+    },
+    "desk_thickness": {
+      "type": "number",
+      "min": 15,
+      "max": 45,
+      "step": 1,
+      "default": 25,
+      "unit": "mm",
+      "group": "Holder",
+      "description": "Desk top thickness the holder clamps to"
+    },
+    "clamp_depth": {
+      "type": "number",
+      "min": 30,
+      "max": 60,
+      "step": 2,
+      "default": 42,
+      "unit": "mm",
+      "group": "Holder",
+      "description": "How far the holder reaches over the desk edge"
     }
   },
   "offline": {
@@ -105,7 +141,7 @@
     "infill_percent": 15,
     "walls": 3,
     "supports": false,
-    "notes": "Print upright as modelled, Z up: no supports anywhere. For the two-tone band, start in the accent colour and switch to the main colour at the top of the smooth foot, about 7 mm up. 0.2 mm layers show the twist clearly; 0.16 mm if you want the flutes softer. PLA gives the crispest flutes, PETG is tougher for a bin that gets knocked about. 3 walls, 15 percent infill is plenty because the flutes carry the stiffness."
+    "notes": "Bin: print upright as modelled, Z up, no supports. Holder: print upright as modelled, supports on under the arms and the socket cone (that is the one part that needs them). For the two-tone band, start in the accent colour and switch at the top of the smooth foot, about 7 mm up. 0.2 mm layers show the twist clearly. PLA gives the crispest flutes; PETG flexes better for the clamp jaws. 3 walls, 15 percent infill."
   },
   "customizable": true,
   "presets": [
