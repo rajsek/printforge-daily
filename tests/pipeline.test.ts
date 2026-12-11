@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { loadTemplates } from "../src/templates.ts";
 import { describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config.ts";
 import { LlmUnavailable, type Proposer } from "../src/llm.ts";
@@ -76,9 +77,12 @@ describe("pipeline (real OpenSCAD compile, real validation, real render)", () =>
 describe("variety rule in the pipeline", () => {
   it("auto-pick takes the unused kind, then skips instead of repeating a kind within 7 days", async () => {
     const root = tempRoot();
-    writeFileSync(join(root, "state/history.jsonl"), JSON.stringify({ date: "2026-12-08", template: "bit_holder", params: {}, title: "x" }) + "\n");
+    // Seed every kind but the last one, so the auto-pick has exactly one unused kind to take whatever the template library holds.
+    const kinds = [...loadTemplates(join(root, "templates")).keys()];
+    const unused = kinds[kinds.length - 1];
+    writeFileSync(join(root, "state/history.jsonl"), kinds.slice(0, -1).map((k) => JSON.stringify({ date: "2026-12-08", template: k, params: {}, title: "x" }) + "\n").join(""));
     const out = await run({ cfg, root, today: "2026-12-09", log: quiet });
-    expect(readFileSync(join(out, "metadata.json"), "utf8")).toContain("cable_clip");
+    expect(readFileSync(join(out, "metadata.json"), "utf8")).toContain(unused);
     await expect(run({ cfg, root, today: "2026-12-10", log: quiet })).rejects.toBeInstanceOf(RunSkipped);
     const later = await run({ cfg, root, today: "2026-12-16", log: quiet });
     expect(readFileSync(join(later, "metadata.json"), "utf8")).toContain("bit_holder");

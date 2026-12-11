@@ -113,7 +113,8 @@
   "publish": {
     "categories": {
       "bit_holder": "Tools / Tool organizers (suggestion, check the live category list)",
-      "cable_clip": "Household / Cable management (suggestion, check the live category list)"
+      "cable_clip": "Household / Cable management (suggestion, check the live category list)",
+    "desk_bin": "Home / Desk accessories (suggestion, check the live category list)"
     },
     "makerworld_upload_url": "https://makerworld.com",
     "printables_upload_url": "https://www.printables.com"

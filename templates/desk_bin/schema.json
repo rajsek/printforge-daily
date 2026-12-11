@@ -1,0 +1,151 @@
+{
+  "name": "desk_bin",
+  "summary": "Open-top desk waste bin with a smooth foot and a fluted wall that twists as it rises. The foot takes a second colour as a band. Prints upright, no supports.",
+  "parts": [
+    {
+      "name": "body",
+      "check_wall": true,
+      "colour_hint": "one colour, optional second colour above the band"
+    }
+  ],
+  "params": {
+    "height": {
+      "type": "number",
+      "min": 80,
+      "max": 180,
+      "step": 5,
+      "default": 130,
+      "unit": "mm",
+      "group": "Size",
+      "description": "Overall height"
+    },
+    "diameter": {
+      "type": "number",
+      "min": 90,
+      "max": 150,
+      "step": 2,
+      "default": 112,
+      "unit": "mm",
+      "group": "Size",
+      "description": "Outside diameter across a ridge at the base"
+    },
+    "wall": {
+      "type": "number",
+      "min": 3,
+      "max": 4.5,
+      "step": 0.1,
+      "default": 3.2,
+      "unit": "mm",
+      "group": "Size",
+      "description": "Minimum wall thickness, measured at a flute valley"
+    },
+    "base": {
+      "type": "number",
+      "min": 3,
+      "max": 8,
+      "step": 0.5,
+      "default": 4.5,
+      "unit": "mm",
+      "group": "Size",
+      "description": "Floor thickness above the foot"
+    },
+    "flute_count": {
+      "type": "int",
+      "min": 8,
+      "max": 28,
+      "default": 20,
+      "group": "Texture",
+      "description": "Number of flutes around the bin"
+    },
+    "flute_depth": {
+      "type": "number",
+      "min": 0.6,
+      "max": 2.2,
+      "step": 0.1,
+      "default": 1.4,
+      "unit": "mm",
+      "group": "Texture",
+      "description": "How far each flute stands proud of the valley. Capped automatically when the flutes would get too steep to print"
+    },
+    "twist": {
+      "type": "number",
+      "min": 0,
+      "max": 45,
+      "step": 5,
+      "default": 20,
+      "unit": "deg",
+      "group": "Texture",
+      "description": "How far the flutes rotate from the foot to the rim. 0 gives straight reeds. Capped automatically when the helix would get too steep to print"
+    },
+    "taper": {
+      "type": "number",
+      "min": 0,
+      "max": 4,
+      "step": 0.5,
+      "default": 1.5,
+      "unit": "deg",
+      "group": "Shape",
+      "description": "How much the wall leans outward toward the rim. 0 is a straight cylinder"
+    }
+  },
+  "offline": {
+    "title": "Twisted Flute Desk Bin",
+    "description": "An open-top waste bin for a desk, with a fluted wall that twists as it rises and a smooth foot so it sits flat and stays put. The foot is a ready-made colour band: start the print in one colour and switch at the top of the foot for a two-tone base. Sized to catch pencil shavings, wrappers and support scraps, and wide enough to empty with one hand.",
+    "tags": [
+      "desk bin",
+      "waste bin",
+      "desk organizer",
+      "home office",
+      "parametric",
+      "vase"
+    ]
+  },
+  "print": {
+    "layer_height": 0.2,
+    "infill_percent": 15,
+    "walls": 3,
+    "supports": false,
+    "notes": "Print upright as modelled, Z up: no supports anywhere. For the two-tone band, start in the accent colour and switch to the main colour at the top of the smooth foot, about 7 mm up. 0.2 mm layers show the twist clearly; 0.16 mm if you want the flutes softer. PLA gives the crispest flutes, PETG is tougher for a bin that gets knocked about. 3 walls, 15 percent infill is plenty because the flutes carry the stiffness."
+  },
+  "customizable": true,
+  "presets": [
+    {
+      "name": "Desk 130 mm",
+      "params": {}
+    },
+    {
+      "name": "Tall slim 170",
+      "params": {
+        "height": 170,
+        "diameter": 96,
+        "wall": 3.2,
+        "flute_count": 24,
+        "flute_depth": 1.2,
+        "twist": 30,
+        "taper": 1
+      }
+    },
+    {
+      "name": "Wide low 95",
+      "params": {
+        "height": 95,
+        "diameter": 142,
+        "wall": 3.4,
+        "flute_count": 28,
+        "flute_depth": 1.6,
+        "twist": 15,
+        "taper": 2
+      }
+    },
+    {
+      "name": "Straight reeds",
+      "params": {
+        "height": 120,
+        "diameter": 110,
+        "flute_count": 16,
+        "flute_depth": 1.8,
+        "twist": 0
+      }
+    }
+  ]
+}
