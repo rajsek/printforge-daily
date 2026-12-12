@@ -57,7 +57,7 @@ export function checkFreeform(mesh: Mesh, cfg: Config, rep: Report): string[] {
   if (topo.bodies > 1) probs.push(`the model has ${topo.bodies} separate bodies; it must be one connected solid (union all parts so they overlap)`);
   if (Math.abs(b.min[2]) > 0.3) probs.push(`the lowest point is at z=${b.min[2].toFixed(1)} mm; it must sit on z=0`);
   validatePart("freeform", mesh, true, cfg, rep, false);
-  if (!rep.errors.length) validateBed([mesh], cfg, rep);
+  if (!rep.errors.length) validateBed({ freeform: mesh }, cfg, rep);
   probs.push(...rep.errors);
   return probs;
 }

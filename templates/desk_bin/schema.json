@@ -92,7 +92,7 @@
     "taper": {
       "type": "number",
       "min": 0,
-      "max": 4,
+      "max": 3,
       "step": 0.5,
       "default": 1.5,
       "unit": "deg",
@@ -101,7 +101,7 @@
     },
     "rim_band": {
       "type": "number",
-      "min": 3,
+      "min": 5,
       "max": 12,
       "step": 1,
       "default": 5,

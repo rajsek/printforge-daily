@@ -27,11 +27,11 @@ twist = 20; // [0:5:45]
 
 /* [Shape] */
 // How much the wall leans outward toward the rim. 0 is a straight cylinder (deg)
-taper = 1.5; // [0:0.5:4]
+taper = 1.5; // [0:0.5:3]
 
 /* [Texture] */
 // Height of the smooth straight band at the rim, where the flutes stop (mm)
-rim_band = 5; // [3:1:12]
+rim_band = 5; // [5:1:12]
 
 /* [Holder] */
 // How far the clamp plate reaches in over the desk top (mm)
@@ -51,11 +51,13 @@ rim_h = max(3, min(12, rim_band));          // straight, unfluted band at the ri
 hb_f = hb - rim_h;                          // height of the fluted part
 slices_f = max(10, min(60, round(hb_f / 4)));
 // Keep the texture printable: cap the ridge slope near 23 degrees and the helix near 20 degrees off vertical.
-d_eff = min(flute_depth, 0.42 * r_ridge / max(1, flute_count));
+// Cap the flute depth so the ridge slope stays printable (0.42 * r / n) and so the ledge under the rim band
+// stays under the support-free budget (about 1.2% of the surface: the ledge is roughly d / height of it).
+d_eff = min(flute_depth, 0.42 * r_ridge / max(1, flute_count), 0.012 * height);
 twist_eff = min(twist, 19.8 * hb / r_ridge);
 r_inner = r_ridge - d_eff - wall;           // smooth bore, so the minimum wall sits in a flute valley
-r_rim = (r_ridge + d_eff) * (1 + hb_f * (scale_top - 1) / hb);  // ridge radius where the flutes stop: the rim band is flush with the ridges, so the top edge is the widest point and reads as a true circle
-pts = flute_count * 4;
+r_rim = (r_ridge + d_eff) * (1 + hb_f * (scale_top - 1) / hb) + 0.3;  // ridge radius where the flutes stop: the rim band is flush with the ridges, so the top edge is the widest point and reads as a true circle
+pts = flute_count * 6;
 fn_round = max(96, pts);
 
 module fluted(r, d) {
