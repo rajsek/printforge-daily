@@ -44,6 +44,7 @@ Decision trade-offs: a static site (no server, no database) was chosen over a li
 
 ## Parametric models (added 2026-12-08, branch feat/parametric)
 - `schema.json` per template now has `choice` params (styles), `presets`, and a `customizable` flag. Customizable templates (bit holder, cable clip) ship a `.scad` whose Customizer block is generated from the schema (`npm run customizer`, kept between `@params-begin/@params-end` markers; a test fails if it is stale). Distinctive designs stay STL-only and never ship their script.
+- `desk_bin` (twisted flutes, smooth foot) is the first template where the colour band is the geometry itself: the foot is a plain cylinder, so a filament change at the top of the foot gives a two-tone base with no extra part, no groove and no extra check. Its flute depth and twist are capped in the template so the ridge and helix slopes stay under about 23 and 20 degrees, which keeps it printable without supports at every parameter extreme.
 - Trade-off: MakerWorld's customizer shows the script publicly. That is his choice (c) for these two functional designs only.
 - `sweep` compiles and validates defaults, presets, every style, each parameter extreme and seeded random points. It found real geometry flaws (marker spacing, chamfer clearance, decoration ends near edges); we fixed the geometry, not the 2 mm wall check.
 - `compat` compares the wasm render against official OpenSCAD 2021.01 (volume within 0.1%, bbox within 0.01 mm) on both the override path and the customizable file. CI runs both on pull requests only.

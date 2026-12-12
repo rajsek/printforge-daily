@@ -44,19 +44,30 @@ export function validatePart(name: string, m: Mesh, checkWall: boolean, cfg: Con
   }
 }
 
-export function validateBed(meshes: Mesh[], cfg: Config, rep: Report) {
-  const p = cfg.printer, bs = meshes.map(bounds);
-  const ext = [0, 1, 2].map((k) => Math.max(...bs.map((b) => b.max[k])) - Math.min(...bs.map((b) => b.min[k])));
+export function validateBed(meshes: Record<string, Mesh>, cfg: Config, rep: Report) {
+  // Parts are separate STL files, so each part has to fit the bed on its own. The assembly size is reported
+  // for information only: a bin plus a bracket can be bigger together than either print.
+  const p = cfg.printer;
   const limit = [p.bed_x - 2 * p.bed_margin, p.bed_y - 2 * p.bed_margin, p.bed_z];
-  rep.stats.assembly_extents_mm = ext.map((x) => r(x));
-  if (ext.some((x, i) => x > limit[i])) rep.errors.push(`assembly ${ext.map((x) => r(x, 1))} mm does not fit ${limit} mm on the ${p.name}`);
+  const sizes: Record<string, number[]> = {};
+  for (const [name, m] of Object.entries(meshes)) {
+    const b = bounds(m), ext = [0, 1, 2].map((k) => r(b.max[k] - b.min[k]));
+    sizes[name] = ext;
+    if (ext.some((x, i) => x > limit[i])) rep.errors.push(`${name}: ${ext.map((x) => r(x, 1))} mm does not fit ${limit} mm on the ${p.name}`);
+  }
+  rep.stats.parts_extents_mm = sizes;
+  const all = Object.values(meshes).map(bounds);
+  const ext = [0, 1, 2].map((k) => r(Math.max(...all.map((b) => b.max[k])) - Math.min(...all.map((b) => b.min[k]))));
+  rep.stats.assembly_extents_mm = ext;
   if (Math.min(...ext) < 5) rep.errors.push(`assembly is only ${r(Math.min(...ext), 1)} mm in one direction, too small to be useful`);
 }
 
 export function validateModel(t: Template, meshes: Record<string, Mesh>, cfg: Config): Report {
   const rep: Report = { errors: [], warnings: [], stats: {} };
   const flags = new Map(t.schema.parts.map((p) => [p.name, p.check_wall]));
-  for (const [name, m] of Object.entries(meshes)) validatePart(name, m, flags.get(name) ?? true, cfg, rep, !t.schema.print.supports);
-  if (!rep.errors.length) validateBed(Object.values(meshes), cfg, rep);
+  // A part may declare that it needs supports even when the rest of the model does not (a clamp, for example).
+  const needsSupports = new Map(t.schema.parts.map((p) => [p.name, p.supports ?? false]));
+  for (const [name, m] of Object.entries(meshes)) validatePart(name, m, flags.get(name) ?? true, cfg, rep, !t.schema.print.supports && !needsSupports.get(name));
+  validateBed(meshes, cfg, rep);
   return rep;
 }
