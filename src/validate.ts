@@ -54,11 +54,12 @@ export function validateBed(meshes: Record<string, Mesh>, cfg: Config, rep: Repo
     const b = bounds(m), ext = [0, 1, 2].map((k) => r(b.max[k] - b.min[k]));
     sizes[name] = ext;
     if (ext.some((x, i) => x > limit[i])) rep.errors.push(`${name}: ${ext.map((x) => r(x, 1))} mm does not fit ${limit} mm on the ${p.name}`);
-    if (Math.min(...ext) < 5) rep.errors.push(`${name}: only ${r(Math.min(...ext), 1)} mm in one direction, too small to be useful`);
   }
   rep.stats.parts_extents_mm = sizes;
   const all = Object.values(meshes).map(bounds);
-  rep.stats.assembly_extents_mm = [0, 1, 2].map((k) => r(Math.max(...all.map((b) => b.max[k])) - Math.min(...all.map((b) => b.min[k]))));
+  const ext = [0, 1, 2].map((k) => r(Math.max(...all.map((b) => b.max[k])) - Math.min(...all.map((b) => b.min[k]))));
+  rep.stats.assembly_extents_mm = ext;
+  if (Math.min(...ext) < 5) rep.errors.push(`assembly is only ${r(Math.min(...ext), 1)} mm in one direction, too small to be useful`);
 }
 
 export function validateModel(t: Template, meshes: Record<string, Mesh>, cfg: Config): Report {
