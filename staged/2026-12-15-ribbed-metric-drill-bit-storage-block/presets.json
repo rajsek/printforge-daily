@@ -1,0 +1,65 @@
+[
+  {
+    "name": "Metric drill 3 to 8 mm",
+    "params": {
+      "hole_diameters": [
+        3,
+        4,
+        5,
+        6,
+        8
+      ],
+      "wall": 3,
+      "depth": 25,
+      "base": 8
+    }
+  },
+  {
+    "name": "Hex bits 1/4 inch x 8",
+    "params": {
+      "hole_diameters": [
+        6.5,
+        6.5,
+        6.5,
+        6.5,
+        6.5,
+        6.5,
+        6.5,
+        6.5
+      ],
+      "wall": 4,
+      "depth": 20,
+      "base": 8
+    }
+  },
+  {
+    "name": "Small bits 1.5 to 4 mm",
+    "params": {
+      "hole_diameters": [
+        1.5,
+        2,
+        2.5,
+        3,
+        3.5,
+        4
+      ],
+      "wall": 3,
+      "depth": 20,
+      "base": 8
+    }
+  },
+  {
+    "name": "Large drill 6 to 13 mm",
+    "params": {
+      "hole_diameters": [
+        6,
+        8,
+        10,
+        13
+      ],
+      "wall": 4,
+      "depth": 40,
+      "base": 8
+    }
+  }
+]
