@@ -1,0 +1,42 @@
+[
+  {
+    "name": "Desk 15 mm",
+    "params": {
+      "desk_thickness": 15,
+      "cable_diameter": 6,
+      "cable_count": 2,
+      "clamp_depth": 30,
+      "width": 20
+    }
+  },
+  {
+    "name": "Desk 20 mm",
+    "params": {
+      "desk_thickness": 20,
+      "cable_diameter": 6,
+      "cable_count": 2,
+      "clamp_depth": 30,
+      "width": 20
+    }
+  },
+  {
+    "name": "Desk 25 mm",
+    "params": {
+      "desk_thickness": 25,
+      "cable_diameter": 6,
+      "cable_count": 2,
+      "clamp_depth": 30,
+      "width": 20
+    }
+  },
+  {
+    "name": "Desk 30 mm",
+    "params": {
+      "desk_thickness": 30,
+      "cable_diameter": 6,
+      "cable_count": 2,
+      "clamp_depth": 30,
+      "width": 20
+    }
+  }
+]
