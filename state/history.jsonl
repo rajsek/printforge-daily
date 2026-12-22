@@ -3,3 +3,4 @@
 {"date":"2026-12-09","template":"cable_clip","params":{"desk_thickness":30,"clamp_depth":30,"clearance_desk":0.4,"width":24,"arm_thickness":3.2,"cable_diameter":5,"cable_count":3,"clearance_cable":0.4,"style":"rounded"},"title":"Rounded Desk Edge Cable Organizer Clip"}
 {"date":"2026-12-15","template":"bit_holder","params":{"hole_diameters":[4,5,6,7,8,9,10],"clearance":0.4,"wall":4,"depth":35,"base":10,"edge":0.8,"style":"ribbed"},"title":"Ribbed Metric Drill Bit Storage Block"}
 {"date":"2026-12-16","template":"cable_clip","params":{"desk_thickness":30,"clamp_depth":35,"clearance_desk":0.5,"width":30,"arm_thickness":4,"cable_diameter":7,"cable_count":3,"clearance_cable":0.4,"style":"plain"},"title":"Desk Edge Triple Cable Clamp"}
+{"date":"2026-12-22","template":"bit_holder","params":{"hole_diameters":[3.5,4.5,5.5,6.5,7.5,8.5,9.5],"clearance":0.3,"wall":3.2,"depth":30,"base":10,"edge":1,"style":"chamfered"},"title":"Chamfered Metric Drill Bit Holder Block"}
